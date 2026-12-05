@@ -3,7 +3,7 @@
 > An original game in the crowd/multiplier-gate genre. Research lives in `knowledge/` (start with `knowledge/README.md`).
 > **Not** a recreation of Mob Control: own name, own look, own levels, no assets or code from commercial games.
 
-Status: draft v1, 2026-12-05. Built by a swarm: opencode workers on **Muse Spark 1.3 Contributor** (OpenRouter) and **Qwen4 35B-A3B** (Mac mini, via the ssh tunnel at `127.0.0.1:18080`). **Grok** reviews.
+Status: v1.1, 2026-12-05 (§11 answered). Built by a swarm: opencode workers on **Muse Spark 1.3 Contributor** (OpenRouter) and **Qwen4 35B-A3B** (Mac mini, via the ssh tunnel at `127.0.0.1:18080`). **Grok** reviews.
 
 ---
 
@@ -11,12 +11,12 @@ Status: draft v1, 2026-12-05. Built by a swarm: opencode workers on **Muse Spark
 
 | # | Default | Why / what it affects |
 |---|---|---|
-| D1 | `git init` in `/data/python/game/swarmgate`. One branch per task, one `git worktree` per worker, merge to `main` after Grok review | Parallel workers must never share a checkout |
-| D2 | `knowledge/*.md` **is** committed (workers read it). `knowledge/assets/` and `knowledge/code/` are gitignored (130 MB), so they **don't exist inside worktrees**. Only the ~20 files the game uses are copied into `public/assets/` in M0 and committed | Repo stays small |
-| D9 | Builder models: **Muse Spark 1.3 Contributor, non-web variant** (model ID to confirm: your opencode config only has the `:online` web-search variant, and your `swarm-research` agent keeps web access away from agents that can write). Qwen4 for tightly specified tasks | See §6 |
-| D3 | opencode runs on **this Linux box**. The Mac mini only serves the Qwen4 model over the tunnel, so no code sync is needed | If you run opencode *on* the Mac mini, add a git remote |
+| D1 | Repo `/data/python/game/swarmgate`, remote `github.com:rouge1/swarmgate`. One branch + one worktree per task, made by `swarm.py wt` under `/data/python/game/swarmgate-wt`. Ops folder (roster, ledger, prompts): `/data/python/game/swarmgate-ops`. Merge to `main` after Grok review | Parallel workers must never share a checkout |
+| D2 | `knowledge/*.md` **is** committed (workers read it). `knowledge/assets/` and `knowledge/code/` are gitignored (130 MB), so they **don't exist inside worktrees**. Only the ~20 files the game uses are copied into `public/assets/` **by the orchestrator on `main` before M0** (workers can't read outside their worktree) and committed | Repo stays small |
+| D9 | Roster (`swarmgate-ops/swarm.toml`): `muse` = `openrouter/meta/muse-spark-1.3-contributor` (newest Contributor as of 2026-12-05; paid, ~$0.10/$0.20 per M tokens; may train on prompts, fine for this public game) and `qwen4` = `mini/qwen4` (local, free, **one run at a time**). Both smoke-tested on opencode 2.4.5. Grok reviews from the `grok_swarm` Claude session | See §6 |
+| D3 | opencode runs on **this Linux box**, started by Claude (the orchestrator) through `swarm.py run`. The Mac mini only serves Qwen4 over the tunnel | Confirmed |
 | D4 | Plain **JavaScript ES modules + JSDoc**, no TypeScript. Vite, Vitest, `three@0.187.0` pinned exactly | Fewer build errors from smaller models. Tests run headless |
-| D5 | Target: mid-range phone (iPhone 12 / Pixel 6 class) in portrait, plus desktop. **60 fps with 600 units on screen**, ≤ 60 draw calls | Perf budget in §8 |
+| D5 | Target: **desktop web browser**. The orchestrator serves the game from this box (`vite --host`, `server.host: true`) and the user opens it over the network. Phone/touch support stays (pointer events) but is not the primary target. **60 fps with 600 units on screen**, ≤ 60 draw calls | Perf budget in §8 |
 | D6 | v1 units are **static instanced meshes with a bob and lean done in code**. Skinned crowd animation comes later (M4) | Lowest risk. Animating hundreds of skinned meshes needs baked animation (VAT) |
 | D7 | Giant = a scaled-up KayKit **Knight** (skinned, at most 3 on screen). Icons = inline SVG. SFX = synthesized with WebAudio | Nothing missing from `knowledge/` blocks v1 |
 | D8 | Unverified tech claims from `knowledge/04-threejs-techniques.md` are treated as hypotheses: InstancedMesh frustum culling, WebGPU on iOS. The M1 perf check settles them | |
@@ -98,7 +98,7 @@ tests/                  # vitest, headless, only imports src/sim/*
 
 | Milestone | Mode | Contents | Exit criteria |
 |---|---|---|---|
-| **M0 Scaffold** | serial, 1 worker (Muse) | Vite project, pinned deps, `.gitignore`, asset copy (§7). `src/contracts.js` = constants, typedefs and event names from §4.1–4.4 (no functions). **Stub modules** for every file in §2 with the exact signatures from §4.3 and §4.6 (no-op bodies). **Fully implemented and tested:** `src/sim/rng.js`, `src/sim/units.js`, `src/render/assets.js`, and `src/main.js` with only a `?debug=<name>` dispatcher (`import(\`./debug/${name}.js\`)`) plus a colored-box placeholder scene. `npm test` and `npm run build` green | Grok approves contracts + stubs. **After this, `contracts.js` and the §4.6 signatures change only by explicit PR approved by you + Grok** |
+| **M0 Scaffold** | serial, 1 worker (Muse) | Vite project, pinned deps (assets already copied to `public/assets/` by the orchestrator, §7). `src/contracts.js` = constants, typedefs and event names from §4.1–4.4 (no functions). **Stub modules** for every file in §2 with the exact signatures from §4.3 and §4.6 (no-op bodies). **Fully implemented and tested:** `src/sim/rng.js`, `src/sim/units.js`, `src/render/assets.js`, and `src/main.js` with only a `?debug=<name>` dispatcher (`import(\`./debug/${name}.js\`)`) plus a colored-box placeholder scene. `npm test` and `npm run build` green | Grok approves contracts + stubs. **After this, `contracts.js` and the §4.6 signatures change only by explicit PR approved by you + Grok** |
 | **M1 Parallel build** | 9 cards (§5), at most ~4 workers at once | T1–T9 | Each task's acceptance check passes, Grok approves, merged |
 | **M2 Integration** | serial (Muse) | `main.js` wiring, level select → play → end screen, playtest levels 1–10 | Full loop playable on desktop + phone, 60 fps target in §8 |
 | **M3 Polish** | parallel, small tasks | Upgrades + coins + localStorage save, tuning pass, juice (shake, hit-stop on gate), PWA manifest, loading screen | Grok review + your playtest |
@@ -273,14 +273,14 @@ Every card follows the same rules: **edit only the files you own**, import other
 
 **Routing**
 - **Muse Spark Contributor (non-web variant, see D9):** M0, T3, T4, T5, M2. These have the most judgment calls and the most three.js API surface. If a three.js question comes up, a read-only `swarm-research` agent looks it up and the builder gets the answer as text.
-- **Qwen4 (Mac mini):** T1, T2, T6, T7, T8, T9. These are tightly specified, mostly pure logic. Run **at most 2 Qwen workers at once**, since one local server will queue requests.
-- **Grok:** reviews every PR (checklist §9) before merge. Rejections go back to the same worker with Grok's comments.
+- **Qwen4 (Mac mini):** T1, T2, T6, T7, T8, T9. These are tightly specified, mostly pure logic. Run **one Qwen worker at a time**: the Mac mini's server refuses a second concurrent session. Muse runs in parallel with it.
+- **Grok (`grok_swarm` session):** reviews every branch (checklist §9) before merge. Rejections go back to the same worker session (`swarm.py run --session`) with Grok's comments.
 
-**Per task**
-1. `git worktree add ../swarmgate-T1 -b t1-gates main && cd ../swarmgate-T1 && npm ci`
-2. Start opencode in that worktree with the model above. Prompt = the task card + "Read PLAN.md §2, §4, §5 and AGENTS.md first."
-3. Worker finishes with `npm test && npm run build` green and commits on its branch.
-4. Grok reviews `git diff main...t1-gates` against §9 → approve, or send it back.
+**Per task** (the orchestrator runs these; see `/data/python/agent-swarm/SKILL.md`)
+1. `swarm.py --config /data/python/game/swarmgate-ops/swarm.toml wt m1 t1-gates --model qwen4` (worktree under `swarmgate-wt`), then `npm ci` in it.
+2. `swarm.py ... run m1 t1-gates qwen4 --dir <worktree> --prompt-file prompts/t1.md`. Prompt = the task card + "Read PLAN.md §2, §4, §5 and AGENTS.md first. Do not list or read anything outside the working directory."
+3. The worker finishes with `npm test && npm run build` green. **Workers do not commit**; the orchestrator checks the result and commits on the task branch.
+4. `grok_swarm` reviews `git diff main...<branch>` against §9 → approve, or send back.
 5. Merge to `main` in the merge order. Rerun tests on `main`.
 
 ---
@@ -336,13 +336,13 @@ Grunt fallback: if the mini-character has too many triangles for 3000 instances 
 
 ---
 
-## 11. Open questions (answer before M0)
+## 11. Decisions (answered 2026-12-05)
 
-1. OK to `git init` here (knowledge/assets and knowledge/code gitignored)?
-2. How is Grok reached? It isn't in the opencode config (OpenRouter is an option).
-3. Which Muse Spark Contributor model ID should builders use? Only the `:online` web-search variant is configured.
-4. Who dispatches workers: the user in opencode sessions, or Claude via `opencode run`?
-5. Target phone: assumed iPhone 12 / Pixel 6 class, portrait.
-6. Assumed opencode runs on the Linux box and the Mac mini only serves Qwen4 over the ssh tunnel (`127.0.0.1:18080`).
+1. **Git:** yes. The first commit was rewritten to hold only `knowledge/*.md` + docs; `knowledge/assets/` and `knowledge/code/` are gitignored. The old history is kept in `/data/python/game/swarmgate-backup/pre-rewrite-1d55f97.bundle`.
+2. **Grok:** a separate Claude session, `grok_swarm`, reviews on request (cross-session messages).
+3. **Muse:** `openrouter/meta/muse-spark-1.3-contributor`, the newest Contributor version (see D9).
+4. **Dispatch:** Claude is the orchestrator and starts opencode workers through `/data/python/agent-swarm` (`swarm.py`).
+5. **Target:** desktop web browser; the orchestrator runs the dev/preview server and the user connects to it (D5).
+6. **Mac mini:** serves Qwen4 only, over the ssh tunnel at `127.0.0.1:18080`.
 
 Note: the project folder was renamed from `mobcontrol` to `swarmgate` on 2026-12-05.
