@@ -26,6 +26,31 @@ const ENEMY_TINT = 0xff5a36;
 const TINT_INTENSITY = 0.35;
 
 /**
+ * KayKit attachment meshes the giant does not carry. The Knight keeps its
+ * helmet, cape and the two-handed sword; spare weapons and shields go.
+ */
+const DROPPED_ATTACHMENTS = Object.freeze([
+  '1H_Sword_Offhand',
+  'Badge_Shield',
+  'Rectangle_Shield',
+  'Round_Shield',
+  'Spike_Shield',
+  '1H_Sword',
+]);
+
+/**
+ * Remove the dropped attachment meshes from a cloned knight (creation time only).
+ *
+ * @param {THREE.Object3D} root Cloned knight scene.
+ */
+function stripAttachments(root) {
+  for (let i = 0; i < DROPPED_ATTACHMENTS.length; i++) {
+    const node = root.getObjectByName(DROPPED_ATTACHMENTS[i]);
+    if (node && node.parent) node.parent.remove(node);
+  }
+}
+
+/**
  * Create the giant renderer.
  *
  * If the knight model or its run clip is missing, this logs a warning and
@@ -83,9 +108,12 @@ export function createGiants(scene, assets) {
           'continuing with crowd only.',
       );
     } else {
-      // Scale so a giant stands ~GIANT_HEIGHT units tall. Measured once from
-      // the source scene; every clone shares the factor.
-      const bbox = new THREE.Box3().setFromObject(gltf.scene);
+      // Scale so a giant stands ~GIANT_HEIGHT units tall. Measured once on a
+      // stripped clone (no spare weapons/shields, so sword tips don't count);
+      // every pool entry shares the factor.
+      const probe = SkeletonUtils.clone(gltf.scene);
+      stripAttachments(probe);
+      const bbox = new THREE.Box3().setFromObject(probe);
       const srcHeight = Math.max(
         bbox.max.y - bbox.min.y,
         0.001,
@@ -94,6 +122,7 @@ export function createGiants(scene, assets) {
 
       for (let k = 0; k < MAX_GIANTS; k++) {
         const root = SkeletonUtils.clone(gltf.scene);
+        stripAttachments(root);
         root.scale.setScalar(scaleFactor);
         root.visible = false;
         scene.add(root);
