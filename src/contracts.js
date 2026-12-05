@@ -103,6 +103,8 @@ export const WEAR_TIERS = Object.freeze({
 /**
  * @typedef {object} Units
  * @property {number} count Live slots are 0..count-1 (kept packed by compact).
+ * @property {number} capacity Allocated slots (length of every typed array).
+ * @property {number} nextId Next id spawnUnit assigns (starts at 1, only increases).
  * @property {Float32Array} x World x per slot.
  * @property {Float32Array} z World z per slot.
  * @property {Float32Array} prevZ Z at the previous step (for gate crossing tests).
@@ -207,7 +209,8 @@ export const WEAR_TIERS = Object.freeze({
 
 /**
  * @typedef {object} LevelProp
- * @property {string} model Asset key for the prop model.
+ * @property {string} model Kenney model file stem in kebab-case, e.g. `tree-small` (PLAN §4.5).
+ *   Not an ASSET_URLS key: the world builder maps the stem to a file.
  * @property {number} x World x of the prop.
  * @property {number} z World z of the prop.
  */

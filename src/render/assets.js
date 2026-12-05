@@ -1,9 +1,7 @@
 /**
- * Renderer, camera, lights, resize and pixel-ratio cap.
- * Owner: T4. TODO(T4): implement WebGLRenderer setup from a canvas.
+ * GLTF model loading with a per-url cache, plus the ASSET_URLS manifest.
+ * M0: fully implemented. Callers clone the returned scene before use.
  */
-
-import * as THREE from 'three';
 
 /**
  * Model paths keyed by short asset name. URLs are served from public/.
@@ -70,7 +68,7 @@ function loadGltf(url) {
  * inserting it into the scene (SkeletonUtils.clone for skinned models).
  *
  * @param {string} url Model URL.
- * @returns {Promise<THREE.Group>} The cached scene root (clone before use).
+ * @returns {Promise<import('three').Group>} The cached scene root (clone before use).
  */
 export async function loadModel(url) {
   const gltf = await loadGltf(url);
