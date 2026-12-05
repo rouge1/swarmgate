@@ -1,0 +1,10 @@
+# Third-party reference material: stays on disk, never committed (PLAN D2)
+knowledge/assets/
+knowledge/code/
+
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.env*
