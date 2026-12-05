@@ -149,7 +149,7 @@ function fireGrunt(sim) {
 function countLiveGiants(units) {
   let giants = 0;
   for (let i = 0; i < units.count; i++) {
-    if (units.type[i] === UTYPE.GIANT) {
+    if (units.type[i] === UTYPE.GIANT && units.hp[i] > 0) {
       giants++;
     }
   }
