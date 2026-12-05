@@ -18,7 +18,7 @@ Status: v1.1, 2026-12-05 (§11 answered). Built by a swarm: opencode workers on 
 | D4 | Plain **JavaScript ES modules + JSDoc**, no TypeScript. Vite, Vitest, `three@0.187.0` pinned exactly | Fewer build errors from smaller models. Tests run headless |
 | D5 | Target: **desktop web browser**. The orchestrator serves the game from this box (`vite --host`, `server.host: true`) and the user opens it over the network. Phone/touch support stays (pointer events) but is not the primary target. **60 fps with 600 units on screen**, ≤ 60 draw calls | Perf budget in §8 |
 | D6 | v1 units are **static instanced meshes with a bob and lean done in code**. Skinned crowd animation comes later (M4) | Lowest risk. Animating hundreds of skinned meshes needs baked animation (VAT) |
-| D7 | Giant = a scaled-up KayKit **Knight** (skinned, at most 3 on screen). Icons = inline SVG. SFX = synthesized with WebAudio | Nothing missing from `knowledge/` blocks v1 |
+| D7 | Giant = a scaled-up KayKit **Knight** (skinned, at most `MAX_GIANTS` = 6 on screen). Icons = inline SVG. SFX = synthesized with WebAudio | Nothing missing from `knowledge/` blocks v1 |
 | D8 | Unverified tech claims from `knowledge/04-threejs-techniques.md` are treated as hypotheses: InstancedMesh frustum culling, WebGPU on iOS. The M1 perf check settles them | |
 
 ---
