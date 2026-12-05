@@ -206,6 +206,10 @@ export function buildWorld(scene, level, assets) {
     const clone = cloneAsset(assets, piece.url, piece.what);
     if (clone) fortClones.push(clone);
   }
+  // Measured row extents; defaults match the fallback box below.
+  let fortW = 11;
+  let fortH = 2;
+  let fortD = 1.2;
   if (fortClones.length > 0) {
     // Lay pieces out along x using their bounding widths (robust to unknown
     // authoring sizes), resting on y = 0.
@@ -213,9 +217,17 @@ export function buildWorld(scene, level, assets) {
       const box = new THREE.Box3().setFromObject(c);
       const size = new THREE.Vector3();
       box.getSize(size);
-      return { w: Math.max(size.x, 0.5), minY: box.min.y };
+      return {
+        w: Math.max(size.x, 0.5),
+        h: Math.max(size.y, 0.5),
+        d: Math.max(size.z, 0.5),
+        minY: box.min.y,
+      };
     });
     const total = widths.reduce((sum, e) => sum + e.w, 0);
+    fortW = total;
+    fortH = widths.reduce((m, e) => Math.max(m, e.h), 0.5);
+    fortD = widths.reduce((m, e) => Math.max(m, e.d), 0.5);
     let cursor = -total / 2;
     const parts = [];
     let fortMap = null;
@@ -243,13 +255,13 @@ export function buildWorld(scene, level, assets) {
     own(fallback.geometry);
     own(fallback.material);
   }
-  // Single teal accent strip across the fort (one draw call).
-  const accentGeo = own(new THREE.BoxGeometry(11, 0.32, 0.4));
+  // Single teal cap rail across the top of the measured wall row.
+  const accentGeo = own(new THREE.BoxGeometry(fortW + 0.15, 0.22, fortD));
   const accent = new THREE.Mesh(
     accentGeo,
     own(new THREE.MeshStandardMaterial({ color: TEAL, roughness: 0.7, metalness: 0 })),
   );
-  accent.position.set(0, 2.35, 0.35);
+  accent.position.set(0, fortH + 0.11, 0);
   fortGroup.add(accent);
 
   // -- Cannon, moved to state.cannonX every frame. --------------------------
@@ -264,8 +276,8 @@ export function buildWorld(scene, level, assets) {
     own(cannonBody.geometry);
     own(cannonBody.material);
   } else {
-    // Face up the lane (+Z). Authoring may vary; verified visually in debug.
-    cannonClone.rotation.y = Math.PI;
+    // No rotation: the barrel's long end (local +Z, the muzzle) already
+    // aims up the lane (+Z).
     const collected = collectGeometries(cannonClone);
     const merged = mergeIntoMesh(collected.geometries, collected.map, TEAL);
     if (merged) {
@@ -304,10 +316,14 @@ export function buildWorld(scene, level, assets) {
     const keepParts = [];
     let keepMap = null;
     let stackY = 0;
+    let keepW = KEEP_SCALE;
     for (const c of keepClones) {
       c.position.set(0, 0, 0);
       c.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(c);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      keepW = Math.max(keepW, size.x, size.z);
       c.position.y = stackY - box.min.y;
       const collected = collectGeometries(c);
       if (keepMap === null) keepMap = collected.map;
@@ -323,8 +339,8 @@ export function buildWorld(scene, level, assets) {
       for (const c of keepClones) keepGroup.add(c);
       console.warn('[world] keep merge failed; added clones directly');
     }
-    // Single ember accent band around the keep (one draw call).
-    const bandGeo = own(new THREE.BoxGeometry(4.6, 0.5, 4.6));
+    // Single ember band hugging the measured tower cross-section.
+    const bandGeo = own(new THREE.BoxGeometry(keepW + 0.12, 0.4, keepW + 0.12));
     const band = new THREE.Mesh(
       bandGeo,
       own(new THREE.MeshStandardMaterial({ color: EMBER, roughness: 0.7, metalness: 0 })),

@@ -181,7 +181,8 @@ export function createGateViews(scene, gates) {
       ring,
       ringMat,
       fullTris,
-      lastText: null,
+      lastOp: null,
+      lastValue: null,
       lastGood: null,
       fade: 1,
       phase: i * 1.7,
@@ -206,8 +207,8 @@ export function createGateViews(scene, gates) {
             return;
           }
           for (const view of views) {
-            if (view.lastText !== null && view.lastGood !== null) {
-              paintLabel(view.labelCtx, view.lastText, view.lastGood);
+            if (view.lastOp !== null && view.lastValue !== null && view.lastGood !== null) {
+              paintLabel(view.labelCtx, opText(view.lastOp, view.lastValue), view.lastGood);
               view.labelTex.needsUpdate = true;
             }
           }
@@ -225,11 +226,11 @@ export function createGateViews(scene, gates) {
    * @param {import('../contracts.js').Gate} g Runtime gate.
    */
   function paintInitial(view, g) {
-    const text = opText(g.op, g.value);
     const good = isGood(g.op);
-    paintLabel(view.labelCtx, text, good);
+    paintLabel(view.labelCtx, opText(g.op, g.value), good);
     view.labelTex.needsUpdate = true;
-    view.lastText = text;
+    view.lastOp = g.op;
+    view.lastValue = g.value;
     view.lastGood = good;
   }
 
@@ -259,13 +260,14 @@ export function createGateViews(scene, gates) {
         view.group.position.x = g.x;
         view.group.position.z = g.z;
 
-        // Redraw the label only when op/value (or palette) changed.
-        const text = opText(g.op, g.value);
-        const good = isGood(g.op);
-        if (text !== view.lastText || good !== view.lastGood) {
-          paintLabel(view.labelCtx, text, good);
+        // Redraw the label only when op or value changed (no string built
+        // or compared otherwise).
+        if (g.op !== view.lastOp || g.value !== view.lastValue) {
+          const good = isGood(g.op);
+          paintLabel(view.labelCtx, opText(g.op, g.value), good);
           view.labelTex.needsUpdate = true;
-          view.lastText = text;
+          view.lastOp = g.op;
+          view.lastValue = g.value;
           view.lastGood = good;
         }
 

@@ -91,15 +91,9 @@ export function createScene(canvas) {
     resize,
     dispose() {
       window.removeEventListener('resize', onWindowResize);
-      scene.traverse((obj) => {
-        if (obj.isMesh) {
-          if (obj.geometry && obj.geometry.dispose) obj.geometry.dispose();
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          for (const m of mats) {
-            if (m && m.dispose) m.dispose();
-          }
-        }
-      });
+      // Mesh cleanup stays with the modules that created the meshes
+      // (buildWorld/dispose, createGateViews/dispose); only the renderer,
+      // which this module owns, is disposed here.
       renderer.dispose();
     },
   };
