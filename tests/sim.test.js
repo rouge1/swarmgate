@@ -129,6 +129,33 @@ describe('sim loop', () => {
     expect(left.state.cannonX).toBe(-(LANE_HALF_WIDTH - 0.5));
   });
 
+  it('fired grunts spread across x', () => {
+    const sim = createSim(winLevel, 1);
+    const input = { aimX: 0, firing: true, surge: false };
+    for (let i = 0; i < 120; i++) {
+      stepSim(sim, input);
+    }
+    const u = sim.state.units;
+    const xs = [];
+    for (let i = 0; i < u.count; i++) {
+      if (u.team[i] === TEAM.PLAYER && u.hp[i] > 0) {
+        xs.push(u.x[i]);
+      }
+    }
+    const distinct = new Set();
+    let min = Infinity;
+    let max = -Infinity;
+    for (const x of xs) {
+      distinct.add(Math.round(x * 1000) / 1000);
+      if (x < min) min = x;
+      if (x > max) max = x;
+      // Spawn jitter is +/-0.35 around the cannon; allow half a unit of slack.
+      expect(Math.abs(x)).toBeLessThanOrEqual(0.36 + 0.5);
+    }
+    expect(distinct.size).toBeGreaterThanOrEqual(10);
+    expect(max - min).toBeGreaterThanOrEqual(0.3);
+  });
+
   it('emits surgeReady once at 40 shots; surge spends the meter on one giant', () => {
     const sim = createSim(winLevel, 7);
     for (let i = 0; i < 400; i++) {

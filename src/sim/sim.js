@@ -123,7 +123,10 @@ export function createSim(level, seed) {
  */
 function fireGrunt(sim) {
   const state = sim.state;
-  const idx = spawnUnit(state.units, TEAM.PLAYER, UTYPE.GRUNT, state.cannonX, CANNON_Z);
+  // Spread each grunt around the cannon so the stream is a line, not a
+  // single file. The `fired` event still reports the cannon position.
+  const spawnX = clampNumber(state.cannonX + sim.rng.range(-0.35, 0.35), -LANE_HALF_WIDTH, LANE_HALF_WIDTH);
+  const idx = spawnUnit(state.units, TEAM.PLAYER, UTYPE.GRUNT, spawnX, CANNON_Z);
   if (idx < 0) {
     return;
   }
