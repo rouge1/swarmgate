@@ -365,9 +365,12 @@ export function buildWorld(scene, level, assets) {
     group.add(grassMesh);
   }
 
-  // -- Cannon, moved to state.cannonX every frame. --------------------------
+  // -- Cannon, moved to state.cannonX every frame. Scale the whole root ~2x
+  // so it reads clearly at the bottom of the screen; the root sits on y = 0
+  // so the scaled model stays planted on the ground.
   const cannonRoot = new THREE.Group();
   cannonRoot.position.set(0, 0, CANNON_Z);
+  cannonRoot.scale.setScalar(2);
   group.add(cannonRoot);
   let cannonBody;
   const cannonClone = cloneAsset(assets, ASSET_URLS.cannon, 'cannon');

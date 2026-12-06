@@ -11,7 +11,8 @@
  * baked (geometry transformed into the attach bone's bind space with full
  * weight on that joint). Materials are cloned once per slot at creation
  * (never per frame); per-frame sync only writes positions, orientations,
- * visibility and the emissive tint.
+ * visibility and the team tint (diffuse lerped toward the team color plus a
+ * modest emissive, applied once per slot when its team changes).
  */
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -29,8 +30,15 @@ const RUN_CLIP_NAME = 'Running_A';
 const PLAYER_TINT = 0x19c3b3;
 const ENEMY_TINT = 0xff5a36;
 
+/** How far (0-1) the cloned material color lerps toward the team color. */
+const COLOR_LERP = 0.45;
+
 /** Emissive strength of the team tint (keeps the knight texture readable). */
-const TINT_INTENSITY = 0.35;
+const TINT_INTENSITY = 0.25;
+
+/** Preallocated team colors for the diffuse lerp (no per-frame allocation). */
+const PLAYER_COLOR = new THREE.Color(PLAYER_TINT);
+const ENEMY_COLOR = new THREE.Color(ENEMY_TINT);
 
 /**
  * KayKit attachment meshes the giant does not carry (creation time only).
@@ -217,6 +225,8 @@ export function createGiants(scene, assets) {
   const mixers = [];
   /** @type {THREE.Material[][]} Cloned materials per pool slot. */
   const slotMats = [];
+  /** @type {THREE.Color[][]} Original diffuse colors per slot material. */
+  const slotBaseColors = [];
   /** @type {THREE.BufferGeometry[]} Owned merged geometries per slot. */
   const slotGeos = [];
   // Fixed-size id table: unit id occupying each pool slot, 0 = free.
@@ -281,6 +291,7 @@ export function createGiants(scene, assets) {
         roots.push(root);
         mixers.push(mixer);
         slotMats.push([merged.material]);
+        slotBaseColors.push([merged.material.color.clone()]);
         slotGeos.push(merged.mesh.geometry);
         slotIds[roots.length - 1] = 0;
         slotTeams[roots.length - 1] = -1;
@@ -364,10 +375,18 @@ export function createGiants(scene, assets) {
         root.rotation.y = team === TEAM.PLAYER ? 0 : Math.PI;
         if (slotTeams[slot] !== team) {
           const tint = team === TEAM.PLAYER ? PLAYER_TINT : ENEMY_TINT;
+          const teamColor = team === TEAM.PLAYER ? PLAYER_COLOR : ENEMY_COLOR;
           const mats = slotMats[slot];
+          const bases = slotBaseColors[slot];
           for (let m = 0; m < mats.length; m++) {
+            if (mats[m].color !== undefined) {
+              mats[m].color.copy(bases[m]).lerp(teamColor, COLOR_LERP);
+            }
             if (mats[m].emissive !== undefined) {
               mats[m].emissive.setHex(tint);
+              if (mats[m].emissiveIntensity !== undefined) {
+                mats[m].emissiveIntensity = TINT_INTENSITY;
+              }
             }
           }
           slotTeams[slot] = team;
@@ -400,6 +419,7 @@ export function createGiants(scene, assets) {
       roots.length = 0;
       mixers.length = 0;
       slotMats.length = 0;
+      slotBaseColors.length = 0;
       slotGeos.length = 0;
     },
   };
