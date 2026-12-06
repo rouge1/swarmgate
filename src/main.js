@@ -156,7 +156,7 @@ async function startGame() {
 
   const progress = loadProgress();
   const session = createSession(sceneHandle.scene, assets);
-  const router = createFxRouter(audio, particles, floaters);
+  const router = createFxRouter(audio, particles, floaters, sceneHandle);
   // Attempt counts per level id, for `seed = levelId * 1000 + attempt`.
   const attempts = Object.create(null);
   let currentLevelId = 0;
@@ -268,8 +268,8 @@ async function startGame() {
   if (params.get('stats') === '1') {
     statsEl = document.createElement('div');
     statsEl.style.cssText =
-      'position:fixed;top:8px;left:8px;z-index:99;pointer-events:none;' +
-      'font:12px/1.5 monospace;color:#fff;background:rgba(0,0,0,0.55);' +
+      'position:fixed;left:8px;bottom:36px;z-index:99;pointer-events:none;' +
+      'font:11px/1.5 monospace;color:#fff;background:rgba(0,0,0,0.55);' +
       'padding:4px 8px;border-radius:4px;white-space:pre';
     document.body.appendChild(statsEl);
   }
