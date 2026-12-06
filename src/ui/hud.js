@@ -166,6 +166,8 @@ export function createHud(root) {
   surgeLabel.textContent = 'SURGE';
   surgeBtn.addEventListener('click', () => {
     if (currentSurge >= SURGE_COST) {
+      // One emit per full meter: the next update() refreshes it from the sim.
+      currentSurge = 0;
       emit('surge');
     }
   });
