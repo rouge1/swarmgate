@@ -550,3 +550,26 @@ describe('determinism', () => {
     expect(a).toEqual(b);
   });
 });
+
+describe('gate order', () => {
+  it('applies two gates crossed in one step front to back, whatever the level order', async () => {
+    const { createGates, applyGates } = await import('../src/sim/gates.js');
+    const { createUnits, spawnUnit } = await import('../src/sim/units.js');
+    const { createRng } = await import('../src/sim/rng.js');
+    const { TEAM, UTYPE } = await import('../src/contracts.js');
+    // Level lists the far mul first; the near sub must still act first.
+    const gates = createGates([
+      { id: 1, x: 0, z: 20, width: 4, op: 'mul', value: 2 },
+      { id: 0, x: 0, z: 10, width: 4, op: 'sub', value: 5 },
+    ]);
+    expect(gates.map((g) => g.id)).toEqual([0, 1]);
+    const u = createUnits(10);
+    const i = spawnUnit(u, TEAM.PLAYER, UTYPE.GRUNT, 0, 0);
+    u.prevZ[i] = 0;
+    u.z[i] = 25;
+    applyGates(u, gates, createRng(1), []);
+    expect(u.hp[i]).toBe(0);
+    expect(u.count).toBe(1); // no clone from the mul
+  });
+});
+

@@ -31,7 +31,10 @@ import { killUnit, spawnUnit } from './units.js';
  */
 export function createGates(levelGates) {
   const defs = levelGates || [];
-  return defs.map((g) => ({
+  // Sorted by z (ties by id) so applyGates meets gates front to back: a unit
+  // that crosses two gates in one step is handled in the order it reached them.
+  const sorted = defs.slice().sort((a, b) => a.z - b.z || a.id - b.id);
+  return sorted.map((g) => ({
     id: g.id,
     x: g.x,
     baseX: g.x,
