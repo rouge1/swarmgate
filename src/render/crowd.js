@@ -20,7 +20,10 @@ const BOB_HEIGHT = 0.15;
 const BOB_SPEED = 10;
 
 const PLAYER_COLOR = 0x19c3b3;
-const ENEMY_COLOR = 0xff5a36;
+const ENEMY_COLOR = 0xe23a1a;
+
+/** Uniform sprout scale-up for far-end readability (feet stay on y = 0). */
+const SPROUT_SCALE = 1.3;
 
 /**
  * Build the shared sprout geometry: body + head + leaf tuft merged into one
@@ -47,6 +50,8 @@ function buildSproutGeometry() {
   body.dispose();
   head.dispose();
   leaf.dispose();
+  // Scale up ~1.3x about the origin: feet are at y = 0 so they stay planted.
+  merged.scale(SPROUT_SCALE, SPROUT_SCALE, SPROUT_SCALE);
   return merged;
 }
 

@@ -41,7 +41,7 @@ export default async function crowdDebug(ctx) {
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x141a26);
+  scene.background = new THREE.Color(0x87ceeb);
 
   const camera = new THREE.PerspectiveCamera(
     55,
@@ -52,10 +52,10 @@ export default async function crowdDebug(ctx) {
   camera.position.set(0, 16, -10);
   camera.lookAt(0, 0, LANE_LENGTH / 2);
 
-  const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x2a2118, 1.0);
+  const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x8aa864, 1.0);
   scene.add(hemi);
-  const dir = new THREE.DirectionalLight(0xffffff, 1.6);
-  dir.position.set(5, 10, -3);
+  const dir = new THREE.DirectionalLight(0xfff6e8, 1.6);
+  dir.position.set(6, 14, -4);
   scene.add(dir);
 
   const ground = new THREE.Mesh(
@@ -140,13 +140,14 @@ export default async function crowdDebug(ctx) {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
   let fps = 60;
   let frame = 0;
 
   renderer.setAnimationLoop(() => {
-    const dt = Math.min(clock.getDelta(), 0.05);
-    const t = clock.elapsedTime;
+    timer.update();
+    const dt = Math.min(timer.getDelta(), 0.05);
+    const t = timer.getElapsed();
     if (dt > 0) {
       fps += (1 / dt - fps) * 0.05;
     }

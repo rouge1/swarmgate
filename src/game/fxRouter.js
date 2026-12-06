@@ -39,11 +39,13 @@ const END_DELAY = 1.2;
  * @param {{ play(name: string, opts?: object): void }} audio Audio handle.
  * @param {{ burst(kind: string, x: number, y: number, z: number, n: number): void }} particles
  * @param {{ spawn(text: string, x: number, y: number, z: number, color: string): void }} floaters
+ * @param {{ shake(amplitude: number, duration: number): void }|null} [sceneHandle] Scene handle for screen shake (optional).
  * @returns {{ setGates(g: object[]|null): void, setOnEnd(fn: ((won: boolean, stars: number) => void)|null): void,
+ *   setSceneHandle(h: object|null): void,
  *   reset(g: object[]|null): void,
  *   route(ev: object, state: object): void, update(dt: number): void }} Router.
  */
-export function createFxRouter(audio, particles, floaters) {
+export function createFxRouter(audio, particles, floaters, sceneHandle = null) {
   // Per-gate aggregation windows, indexed by gate id (0..31).
   const sums = new Float64Array(32);
   const timers = new Float64Array(32);
@@ -51,6 +53,8 @@ export function createFxRouter(audio, particles, floaters) {
   const gateZ = new Float32Array(32);
   /** Live runtime gates for op/position lookups (re-pointed per level). */
   let gates = null;
+  /** Scene handle for screen shake (set once, re-pointed via setSceneHandle). */
+  let scene = sceneHandle;
   let endPending = false;
   let endTimer = 0;
   let endWon = false;
@@ -142,6 +146,15 @@ export function createFxRouter(audio, particles, floaters) {
     },
 
     /**
+     * Point the router at a scene handle for screen shake.
+     *
+     * @param {object|null} h Scene handle with a `shake(a, d)` method.
+     */
+    setSceneHandle(h) {
+      scene = h === undefined ? null : h;
+    },
+
+    /**
      * Clear aggregation windows and any pending end (call on level start).
      *
      * @param {object[]|null} g Runtime gates of the new level.
@@ -196,8 +209,14 @@ export function createFxRouter(audio, particles, floaters) {
       } else if (type === EVENTS.KEEP_HIT) {
         particles.burst('smoke', 0, 2, LANE_LENGTH, 8);
         audio.play('keepHit');
+        if (scene !== null && typeof scene.shake === 'function') {
+          scene.shake(0.08, 0.15);
+        }
       } else if (type === EVENTS.FORT_HIT) {
         particles.burst('smoke', 0, 1, 0.5, 8);
+        if (scene !== null && typeof scene.shake === 'function') {
+          scene.shake(0.2, 0.3);
+        }
       } else if (type === EVENTS.SURGE_READY) {
         const cx = state !== null && state !== undefined ? state.cannonX : 0;
         floaters.spawn('SURGE!', cx, SURGE_Y, CANNON_Z, SURGE_COLOR);

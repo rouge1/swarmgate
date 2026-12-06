@@ -25,9 +25,9 @@ const RISE = 1.5;
 /** Glyph height in canvas pixels. */
 const GLYPH_PX = 32;
 
-/** Base sprite size in world units (2:1 to match the canvas). */
-const SPRITE_W = 2.2;
-const SPRITE_H = 1.1;
+/** Base sprite size in world units (2:1 to match the canvas), ~1.6x bigger. */
+const SPRITE_W = 3.52;
+const SPRITE_H = 1.76;
 
 /** Font stack: Kenney Future when loaded, bold sans-serif fallback. */
 const FONT_STACK = '"Kenney Future", "Arial Black", "Helvetica Neue", sans-serif';
