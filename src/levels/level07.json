@@ -75,7 +75,7 @@
   "type": "GRUNT"
  },
  "name": "Fading Rings",
- "note": "Teaches wear-out: the center multiplier endures dozens of crossings while the greater bounty beside it never fades \u2014 and never stray into the triple mists on both flanks.",
+ "note": "Teaches wear-out: the center multiplier endures dozens of crossings while the greater bounty behind it never fades \u2014 and never stray into the triple mists on both flanks.",
  "props": [
   {
    "model": "detail-tree-large",

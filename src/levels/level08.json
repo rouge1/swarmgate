@@ -78,7 +78,7 @@
   "type": "GRUNT"
  },
  "name": "Worn Hollow",
- "note": "Teaches holding the drifting center rings: keep the stream centered through the multipliers and the bounty while never sweeping the flanks.",
+ "note": "Teaches holding the center: keep the stream on the drifting \u00d73 and the fixed \u00d72 and bounty behind it while never sweeping the flanks.",
  "props": [
   {
    "model": "tree-small",

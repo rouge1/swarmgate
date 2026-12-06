@@ -99,16 +99,16 @@
  ],
  "waves": [
   {
-   "count": 60,
+   "count": 35,
    "spread": 2,
-   "t": 3,
+   "t": 6,
    "type": "GRUNT",
    "x": 0
   },
   {
-   "count": 50,
+   "count": 30,
    "spread": 2,
-   "t": 8,
+   "t": 12,
    "type": "GRUNT",
    "x": 0
   },
