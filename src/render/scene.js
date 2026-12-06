@@ -129,6 +129,9 @@ export function createScene(canvas) {
         }
       }
       renderer.render(scene, camera);
+      // Put the camera back at rest so the pointer ray (read between frames)
+      // never sees the shake offset.
+      camera.position.copy(basePos);
     },
     resize,
     dispose() {
