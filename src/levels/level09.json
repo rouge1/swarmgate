@@ -32,7 +32,7 @@
    "z": 28,
    "width": 2.5,
    "op": "add",
-   "value": 10,
+   "value": 15,
    "uses": 20
   },
   {
@@ -142,7 +142,7 @@
  "waves": [
   {
    "count": 20,
-   "spread": 4,
+   "spread": 2,
    "t": 5,
    "type": "GRUNT",
    "x": 0

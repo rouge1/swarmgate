@@ -47,7 +47,7 @@
    "z": 36,
    "width": 2.5,
    "op": "add",
-   "value": 10
+   "value": 20
   },
   {
    "id": 6,
@@ -74,7 +74,7 @@
   "type": "GRUNT"
  },
  "name": "Briarthorn Row",
- "note": "Teaches red gates: hold the center through the narrow x2 and +10, and never stray onto the flanks \u2014 thorn and triple mist guard both sides.",
+ "note": "Teaches red gates: hold the center through the narrow x2 and +20, and never stray onto the flanks \u2014 thorn and triple mist guard both sides.",
  "props": [
   {
    "model": "tree-small",
@@ -139,35 +139,35 @@
  ],
  "waves": [
   {
-   "count": 35,
+   "count": 30,
    "spread": 2,
    "t": 3,
    "type": "GRUNT",
    "x": 1
   },
   {
-   "count": 30,
+   "count": 20,
    "spread": 2,
    "t": 8,
    "type": "GRUNT",
    "x": -1
   },
   {
-   "count": 35,
+   "count": 30,
    "spread": 2,
    "t": 40,
    "type": "GRUNT",
    "x": 0
   },
   {
-   "count": 35,
+   "count": 30,
    "spread": 2,
    "t": 55,
    "type": "GRUNT",
    "x": 1
   },
   {
-   "count": 35,
+   "count": 30,
    "spread": 2,
    "t": 70,
    "type": "GRUNT",

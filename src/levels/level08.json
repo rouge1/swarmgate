@@ -8,10 +8,9 @@
    "width": 2,
    "op": "mul",
    "value": 3,
-   "uses": 24,
    "move": {
-    "amp": 1.2,
-    "speed": 0.5
+    "amp": 0.3,
+    "speed": 0.2
    }
   },
   {
@@ -20,8 +19,7 @@
    "z": 30,
    "width": 2,
    "op": "mul",
-   "value": 2,
-   "uses": 30
+   "value": 2
   },
   {
    "id": 2,
@@ -41,12 +39,11 @@
   },
   {
    "id": 4,
-   "x": -1,
+   "x": 0,
    "z": 42,
    "width": 2.5,
    "op": "add",
-   "value": 15,
-   "uses": 20
+   "value": 15
   },
   {
    "id": 5,
@@ -63,17 +60,25 @@
    "width": 2,
    "op": "div",
    "value": 3
+  },
+  {
+   "id": 7,
+   "x": -3.25,
+   "z": 21,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
   }
  ],
  "id": 8,
- "keepHp": 280,
+ "keepHp": 300,
  "keepSpawn": {
-  "count": 7,
+  "count": 9,
   "every": 1,
   "type": "GRUNT"
  },
  "name": "Worn Hollow",
- "note": "Teaches managing wear on the move: hold the drifting center rings as they fade, spend the greater bounty well, and never sweep the flanks \u2014 thorn and mist guard both sides.",
+ "note": "Teaches holding the drifting center rings: keep the stream centered through the multipliers and the bounty while never sweeping the flanks.",
  "props": [
   {
    "model": "tree-small",
@@ -138,14 +143,14 @@
  ],
  "waves": [
   {
-   "count": 20,
+   "count": 40,
    "spread": 2,
    "t": 3,
    "type": "GRUNT",
    "x": 0
   },
   {
-   "count": 15,
+   "count": 30,
    "spread": 2,
    "t": 12,
    "type": "GRUNT",
@@ -159,25 +164,25 @@
    "x": 0
   },
   {
-   "count": 32,
+   "count": 70,
    "spread": 2,
-   "t": 55,
+   "t": 60,
    "type": "GRUNT",
    "x": 0
   },
   {
-   "count": 32,
+   "count": 70,
    "spread": 2,
    "t": 75,
    "type": "GRUNT",
-   "x": 1
+   "x": 0
   },
   {
-   "count": 32,
+   "count": 70,
    "spread": 2,
-   "t": 95,
+   "t": 90,
    "type": "GRUNT",
-   "x": -1
+   "x": 0
   }
  ]
 }

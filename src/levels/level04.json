@@ -29,8 +29,8 @@
  "id": 4,
  "keepHp": 180,
  "keepSpawn": {
-  "count": 4,
-  "every": 1,
+  "count": 11,
+  "every": 2,
   "type": "GRUNT"
  },
  "name": "Drifting Veil",
@@ -99,14 +99,14 @@
  ],
  "waves": [
   {
-   "count": 40,
+   "count": 60,
    "spread": 2,
    "t": 3,
    "type": "GRUNT",
    "x": 0
   },
   {
-   "count": 30,
+   "count": 50,
    "spread": 2,
    "t": 8,
    "type": "GRUNT",

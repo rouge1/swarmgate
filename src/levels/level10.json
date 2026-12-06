@@ -32,7 +32,7 @@
    "z": 24,
    "width": 2.5,
    "op": "add",
-   "value": 15
+   "value": 20
   },
   {
    "id": 4,
@@ -44,11 +44,11 @@
   },
   {
    "id": 5,
-   "x": 2,
+   "x": 3.25,
    "z": 36,
-   "width": 2,
-   "op": "mul",
-   "value": 2
+   "width": 2.5,
+   "op": "div",
+   "value": 3
   },
   {
    "id": 6,
@@ -71,12 +71,12 @@
  "id": 10,
  "keepHp": 300,
  "keepSpawn": {
-  "count": 7,
+  "count": 8,
   "every": 1,
   "type": "GRUNT"
  },
  "name": "Thorncrown",
- "note": "The final exam: fading multipliers, greater bounties, thorn, mist and giants all at once \u2014 hold the center chain and aim every shot.",
+ "note": "The final exam: fading multipliers, a greater bounty, thorn, mist and giants all at once \u2014 hold the center chain and aim every shot.",
  "props": [
   {
    "model": "detail-tree",
@@ -141,14 +141,14 @@
  ],
  "waves": [
   {
-   "count": 40,
+   "count": 30,
    "spread": 2,
    "t": 5,
    "type": "GRUNT",
    "x": 0
   },
   {
-   "count": 25,
+   "count": 20,
    "spread": 2,
    "t": 12,
    "type": "GRUNT",
@@ -176,13 +176,6 @@
    "x": 2
   },
   {
-   "count": 4,
-   "spread": 2,
-   "t": 90,
-   "type": "GIANT",
-   "x": 0
-  },
-  {
    "count": 35,
    "spread": 2,
    "t": 75,
@@ -190,9 +183,37 @@
    "x": 2
   },
   {
+   "count": 4,
+   "spread": 3,
+   "t": 90,
+   "type": "GIANT",
+   "x": -1
+  },
+  {
    "count": 28,
    "spread": 2,
    "t": 110,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 65,
+   "spread": 2,
+   "t": 130,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 65,
+   "spread": 2,
+   "t": 140,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 65,
+   "spread": 2,
+   "t": 150,
    "type": "GRUNT",
    "x": 0
   }

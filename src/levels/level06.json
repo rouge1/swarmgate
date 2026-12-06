@@ -27,11 +27,11 @@
   },
   {
    "id": 3,
-   "x": 1.5,
+   "x": 0,
    "z": 34,
    "width": 2,
    "op": "add",
-   "value": 15
+   "value": 20
   },
   {
    "id": 4,
@@ -51,11 +51,19 @@
   },
   {
    "id": 6,
-   "x": 2.5,
+   "x": -3.25,
    "z": 44,
-   "width": 2,
-   "op": "mul",
-   "value": 2
+   "width": 2.5,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 7,
+   "x": 3.25,
+   "z": 44,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
   }
  ],
  "id": 6,
@@ -66,7 +74,7 @@
   "type": "GRUNT"
  },
  "name": "Halving Mists",
- "note": "Teaches greater mists that swallow two of every three sprouts; work the center x3 and its nearby bounty while keeping clear of the flanks.",
+ "note": "Teaches greater mists that swallow two of every three sprouts; work the center x3 and the greater bounty behind it while keeping clear of the flanking mists.",
  "props": [
   {
    "model": "rocks-large",
@@ -131,37 +139,37 @@
  ],
  "waves": [
   {
-   "count": 30,
+   "count": 18,
    "spread": 2,
    "t": 3,
    "type": "GRUNT",
    "x": 0
   },
   {
-   "count": 25,
+   "count": 12,
    "spread": 2,
    "t": 8,
    "type": "GRUNT",
    "x": 0
   },
   {
-   "count": 30,
+   "count": 70,
    "spread": 2,
-   "t": 35,
+   "t": 45,
    "type": "GRUNT",
    "x": 2
   },
   {
-   "count": 30,
+   "count": 70,
    "spread": 2,
-   "t": 50,
+   "t": 60,
    "type": "GRUNT",
    "x": -1
   },
   {
-   "count": 32,
+   "count": 70,
    "spread": 2,
-   "t": 65,
+   "t": 75,
    "type": "GRUNT",
    "x": 1
   }
