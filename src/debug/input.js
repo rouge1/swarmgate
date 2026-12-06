@@ -126,5 +126,7 @@ export default async function inputDebug(ctx) {
       `aimX: ${state.aimX.toFixed(2)}\n` +
       `firing: ${state.firing}\n` +
       `surge: ${state.surge} (count ${surgeCount})`;
+
+    renderer.render(scene, camera);
   });
 }

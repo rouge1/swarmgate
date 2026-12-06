@@ -40,10 +40,17 @@ export function createPointerInput(canvas, camera) {
   let pointerDown = false;
   /** @type {number|null} */
   let activePointerId = null;
-  let leftHeld = false;
-  let rightHeld = false;
+  let arrowLeftHeld = false;
+  let keyAHeld = false;
+  let arrowRightHeld = false;
+  let keyDHeld = false;
   let spaceHeld = false;
   let surgePending = false;
+  // Cached canvas rect numbers (no DOMRect allocation in pointermove).
+  let rectLeft = 0;
+  let rectTop = 0;
+  let rectWidth = 0;
+  let rectHeight = 0;
   let gestureDone = false;
   /** @type {Array<() => void>} */
   let gestureFns = [];
@@ -77,21 +84,43 @@ export function createPointerInput(canvas, camera) {
   }
 
   /**
+   * Refresh the cached canvas rect numbers. Called on creation,
+   * pointerdown and window resize so pointermove never allocates.
+   */
+  function refreshRectCache() {
+    if (typeof canvas.getBoundingClientRect !== 'function') {
+      rectWidth = 0;
+      rectHeight = 0;
+      return;
+    }
+    try {
+      const rect = canvas.getBoundingClientRect();
+      rectLeft = rect.left;
+      rectTop = rect.top;
+      rectWidth = rect.width;
+      rectHeight = rect.height;
+    } catch (err) {
+      void err;
+      rectWidth = 0;
+      rectHeight = 0;
+    }
+  }
+
+  refreshRectCache();
+
+  /**
    * Convert a pointer event's screen position to world aimX.
    * Keeps the previous aimX when the ray misses the ground plane.
+   * Uses only cached numbers (no allocation here).
    *
    * @param {PointerEvent} e Pointer event with clientX/clientY.
    */
   function updateAimFromEvent(e) {
-    const rect =
-      typeof canvas.getBoundingClientRect === 'function'
-        ? canvas.getBoundingClientRect()
-        : null;
     let nx = 0;
     let ny = 0;
-    if (rect && rect.width > 0 && rect.height > 0) {
-      nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    if (rectWidth > 0 && rectHeight > 0) {
+      nx = ((e.clientX - rectLeft) / rectWidth) * 2 - 1;
+      ny = -((e.clientY - rectTop) / rectHeight) * 2 + 1;
     } else if (
       typeof window !== 'undefined' &&
       window.innerWidth > 0 &&
@@ -104,6 +133,9 @@ export function createPointerInput(canvas, camera) {
       return;
     }
     ndc.set(nx, ny);
+    if (camera && typeof camera.updateMatrixWorld === 'function') {
+      camera.updateMatrixWorld();
+    }
     raycaster.setFromCamera(ndc, camera);
     const p = raycaster.ray.intersectPlane(groundPlane, hit);
     if (p) {
@@ -119,6 +151,7 @@ export function createPointerInput(canvas, camera) {
     if (disposed || activePointerId !== null) {
       return;
     }
+    refreshRectCache();
     activePointerId = e.pointerId;
     pointerDown = true;
     if (typeof canvas.setPointerCapture === 'function') {
@@ -165,6 +198,87 @@ export function createPointerInput(canvas, camera) {
   }
 
   /**
+   * @param {PointerEvent} e Lost-capture event: capture vanished without
+   *   pointerup, so stop firing instead of sticking.
+   */
+  function onLostPointerCapture(e) {
+    if (disposed || e.pointerId !== activePointerId) {
+      return;
+    }
+    activePointerId = null;
+    pointerDown = false;
+  }
+
+  /**
+   * Clear held state when the window loses focus.
+   */
+  function onBlur() {
+    activePointerId = null;
+    pointerDown = false;
+    arrowLeftHeld = false;
+    keyAHeld = false;
+    arrowRightHeld = false;
+    keyDHeld = false;
+    spaceHeld = false;
+  }
+
+  /**
+   * Refresh the cached canvas rect on layout changes.
+   */
+  function onWindowResize() {
+    if (disposed) {
+      return;
+    }
+    refreshRectCache();
+  }
+
+  /**
+   * Set one of the four directional key flags.
+   *
+   * @param {KeyboardEvent} e Key event.
+   * @param {boolean} down True for keydown, false for keyup.
+   * @returns {boolean} True when the event matched a directional key.
+   */
+  function setDirectionalKey(e, down) {
+    const code = e.code || '';
+    if (code === 'ArrowLeft') {
+      arrowLeftHeld = down;
+      return true;
+    }
+    if (code === 'KeyA') {
+      keyAHeld = down;
+      return true;
+    }
+    if (code === 'ArrowRight') {
+      arrowRightHeld = down;
+      return true;
+    }
+    if (code === 'KeyD') {
+      keyDHeld = down;
+      return true;
+    }
+    // Fallback for synthetic events that only carry e.key.
+    const key = e.key || '';
+    if (key === 'ArrowLeft') {
+      arrowLeftHeld = down;
+      return true;
+    }
+    if (key === 'a' || key === 'A') {
+      keyAHeld = down;
+      return true;
+    }
+    if (key === 'ArrowRight') {
+      arrowRightHeld = down;
+      return true;
+    }
+    if (key === 'd' || key === 'D') {
+      keyDHeld = down;
+      return true;
+    }
+    return false;
+  }
+
+  /**
    * @param {KeyboardEvent} e Key-down event.
    */
   function onKeyDown(e) {
@@ -172,31 +286,15 @@ export function createPointerInput(canvas, camera) {
     if (disposed) {
       return;
     }
+    if (setDirectionalKey(e, true)) {
+      if (typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
+      return;
+    }
     const code = e.code || '';
     const key = e.key || '';
-    if (
-      code === 'ArrowLeft' ||
-      code === 'KeyA' ||
-      key === 'ArrowLeft' ||
-      key === 'a' ||
-      key === 'A'
-    ) {
-      leftHeld = true;
-      if (typeof e.preventDefault === 'function') {
-        e.preventDefault();
-      }
-    } else if (
-      code === 'ArrowRight' ||
-      code === 'KeyD' ||
-      key === 'ArrowRight' ||
-      key === 'd' ||
-      key === 'D'
-    ) {
-      rightHeld = true;
-      if (typeof e.preventDefault === 'function') {
-        e.preventDefault();
-      }
-    } else if (code === 'Space' || key === ' ' || key === 'Spacebar') {
+    if (code === 'Space' || key === ' ' || key === 'Spacebar') {
       spaceHeld = true;
       if (typeof e.preventDefault === 'function') {
         e.preventDefault();
@@ -215,25 +313,12 @@ export function createPointerInput(canvas, camera) {
     if (disposed) {
       return;
     }
+    if (setDirectionalKey(e, false)) {
+      return;
+    }
     const code = e.code || '';
     const key = e.key || '';
-    if (
-      code === 'ArrowLeft' ||
-      code === 'KeyA' ||
-      key === 'ArrowLeft' ||
-      key === 'a' ||
-      key === 'A'
-    ) {
-      leftHeld = false;
-    } else if (
-      code === 'ArrowRight' ||
-      code === 'KeyD' ||
-      key === 'ArrowRight' ||
-      key === 'd' ||
-      key === 'D'
-    ) {
-      rightHeld = false;
-    } else if (code === 'Space' || key === ' ' || key === 'Spacebar') {
+    if (code === 'Space' || key === ' ' || key === 'Spacebar') {
       spaceHeld = false;
     }
   }
@@ -242,8 +327,11 @@ export function createPointerInput(canvas, camera) {
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerEnd);
   canvas.addEventListener('pointercancel', onPointerEnd);
+  canvas.addEventListener('lostpointercapture', onLostPointerCapture);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
+  window.addEventListener('resize', onWindowResize);
 
   return {
     getInput() {
@@ -262,7 +350,9 @@ export function createPointerInput(canvas, camera) {
       }
       lastTimeMs = now;
 
-      const dir = (rightHeld ? 1 : 0) - (leftHeld ? 1 : 0);
+      const dir =
+        (arrowRightHeld || keyDHeld ? 1 : 0) -
+        (arrowLeftHeld || keyAHeld ? 1 : 0);
       if (dir !== 0 && dt > 0) {
         aimX += dir * KEYBOARD_SPEED * dt;
         if (aimX > KEYBOARD_LIMIT) {
@@ -304,8 +394,11 @@ export function createPointerInput(canvas, camera) {
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerEnd);
       canvas.removeEventListener('pointercancel', onPointerEnd);
+      canvas.removeEventListener('lostpointercapture', onLostPointerCapture);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('resize', onWindowResize);
       gestureFns = [];
       if (activePointerId !== null) {
         if (
