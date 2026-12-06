@@ -1,1 +1,183 @@
-{"fortHp":45,"gates":[{"id":0,"move":{"amp":2,"speed":0.9},"op":"mul","uses":24,"value":3,"width":3,"x":0,"z":14},{"id":1,"op":"mul","uses":30,"value":2,"width":2.5,"x":-2.75,"z":30},{"id":2,"op":"sub","value":5,"width":2.5,"x":2.75,"z":30},{"id":3,"op":"add","uses":20,"value":10,"width":3,"x":0,"z":42}],"id":8,"keepHp":220,"keepSpawn":{"count":3,"every":6,"type":"GRUNT"},"name":"Worn Hollow","note":"Teaches managing wear on the move: sweep the stream so no single fading gate burns out first.","props":[{"model":"tree-small","x":-9,"z":3},{"model":"rocks-large","x":8,"z":9},{"model":"detail-tree","x":-7.5,"z":15},{"model":"rocks-small","x":10,"z":21},{"model":"detail-tree-large","x":-9.5,"z":27},{"model":"tree-small","x":8.5,"z":32},{"model":"wall-corner","x":-8,"z":38},{"model":"rocks-small","x":9,"z":43},{"model":"detail-tree","x":-10,"z":48},{"model":"tower-round-base","x":7.5,"z":53},{"model":"rocks-large","x":-8.5,"z":58},{"model":"tree-small","x":9.5,"z":62}],"waves":[{"count":12,"spread":3,"t":8,"type":"GRUNT","x":0},{"count":14,"spread":4,"t":28,"type":"GRUNT","x":2},{"count":16,"spread":4,"t":50,"type":"GRUNT","x":-2},{"count":18,"spread":4,"t":72,"type":"GRUNT","x":0},{"count":20,"spread":4,"t":95,"type":"GRUNT","x":1}]}
+{
+ "fortHp": 50,
+ "gates": [
+  {
+   "id": 0,
+   "x": 0,
+   "z": 14,
+   "width": 2,
+   "op": "mul",
+   "value": 3,
+   "uses": 24,
+   "move": {
+    "amp": 1.2,
+    "speed": 0.5
+   }
+  },
+  {
+   "id": 1,
+   "x": 0,
+   "z": 30,
+   "width": 2,
+   "op": "mul",
+   "value": 2,
+   "uses": 30
+  },
+  {
+   "id": 2,
+   "x": 3.25,
+   "z": 30,
+   "width": 2.5,
+   "op": "sub",
+   "value": 12
+  },
+  {
+   "id": 3,
+   "x": -3.25,
+   "z": 30,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 4,
+   "x": -1,
+   "z": 42,
+   "width": 2.5,
+   "op": "add",
+   "value": 15,
+   "uses": 20
+  },
+  {
+   "id": 5,
+   "x": 3.25,
+   "z": 42,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 6,
+   "x": -3.5,
+   "z": 42,
+   "width": 2,
+   "op": "div",
+   "value": 3
+  }
+ ],
+ "id": 8,
+ "keepHp": 280,
+ "keepSpawn": {
+  "count": 7,
+  "every": 1,
+  "type": "GRUNT"
+ },
+ "name": "Worn Hollow",
+ "note": "Teaches managing wear on the move: hold the drifting center rings as they fade, spend the greater bounty well, and never sweep the flanks \u2014 thorn and mist guard both sides.",
+ "props": [
+  {
+   "model": "tree-small",
+   "x": -9,
+   "z": 3
+  },
+  {
+   "model": "rocks-large",
+   "x": 8,
+   "z": 9
+  },
+  {
+   "model": "detail-tree",
+   "x": -7.5,
+   "z": 15
+  },
+  {
+   "model": "rocks-small",
+   "x": 10,
+   "z": 21
+  },
+  {
+   "model": "detail-tree-large",
+   "x": -9.5,
+   "z": 27
+  },
+  {
+   "model": "tree-small",
+   "x": 8.5,
+   "z": 32
+  },
+  {
+   "model": "wall-corner",
+   "x": -8,
+   "z": 38
+  },
+  {
+   "model": "rocks-small",
+   "x": 9,
+   "z": 43
+  },
+  {
+   "model": "detail-tree",
+   "x": -10,
+   "z": 48
+  },
+  {
+   "model": "tower-round-base",
+   "x": 7.5,
+   "z": 53
+  },
+  {
+   "model": "rocks-large",
+   "x": -8.5,
+   "z": 58
+  },
+  {
+   "model": "tree-small",
+   "x": 9.5,
+   "z": 62
+  }
+ ],
+ "waves": [
+  {
+   "count": 20,
+   "spread": 2,
+   "t": 3,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 15,
+   "spread": 2,
+   "t": 12,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 20,
+   "spread": 2,
+   "t": 30,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 32,
+   "spread": 2,
+   "t": 55,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 32,
+   "spread": 2,
+   "t": 75,
+   "type": "GRUNT",
+   "x": 1
+  },
+  {
+   "count": 32,
+   "spread": 2,
+   "t": 95,
+   "type": "GRUNT",
+   "x": -1
+  }
+ ]
+}

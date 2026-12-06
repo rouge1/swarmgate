@@ -1,1 +1,178 @@
-{"fortHp":45,"gates":[{"id":0,"op":"mul","uses":30,"value":3,"width":2.5,"x":-2.75,"z":14},{"id":1,"op":"mul","uses":30,"value":2,"width":2.5,"x":2.75,"z":14},{"id":2,"op":"add","uses":25,"value":10,"width":3,"x":0,"z":32}],"id":7,"keepHp":180,"keepSpawn":{"count":2,"every":6,"type":"GRUNT"},"name":"Fading Rings","note":"Teaches wear-out: every gate fades a tier each N crossings, so spread fire across the lane.","props":[{"model":"detail-tree-large","x":9,"z":0},{"model":"tree-small","x":-8,"z":5},{"model":"rocks-small","x":9.5,"z":11},{"model":"detail-tree","x":-9.5,"z":17},{"model":"rocks-large","x":7.5,"z":23},{"model":"tree-small","x":-10,"z":28},{"model":"wall","x":8,"z":34},{"model":"rocks-small","x":-8.5,"z":39},{"model":"detail-tree","x":10,"z":44},{"model":"tree-small","x":-9,"z":49},{"model":"rocks-large","x":8.5,"z":54},{"model":"tile-straight","x":-7.5,"z":59}],"waves":[{"count":12,"spread":3,"t":10,"type":"GRUNT","x":0},{"count":14,"spread":4,"t":30,"type":"GRUNT","x":-2},{"count":16,"spread":4,"t":55,"type":"GRUNT","x":2},{"count":18,"spread":4,"t":80,"type":"GRUNT","x":0}]}
+{
+ "fortHp": 45,
+ "gates": [
+  {
+   "id": 0,
+   "x": 0,
+   "z": 14,
+   "width": 2,
+   "op": "mul",
+   "value": 3,
+   "uses": 30
+  },
+  {
+   "id": 1,
+   "x": -3.25,
+   "z": 14,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 2,
+   "x": 3.25,
+   "z": 14,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 3,
+   "x": -3.5,
+   "z": 23,
+   "width": 2,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 4,
+   "x": 3.5,
+   "z": 23,
+   "width": 2,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 5,
+   "x": 0,
+   "z": 32,
+   "width": 2.5,
+   "op": "add",
+   "value": 15
+  },
+  {
+   "id": 6,
+   "x": -3.5,
+   "z": 32,
+   "width": 2,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 7,
+   "x": 3.5,
+   "z": 32,
+   "width": 2,
+   "op": "div",
+   "value": 3
+  }
+ ],
+ "id": 7,
+ "keepHp": 240,
+ "keepSpawn": {
+  "count": 6,
+  "every": 1,
+  "type": "GRUNT"
+ },
+ "name": "Fading Rings",
+ "note": "Teaches wear-out: the center multiplier fades a tier each N crossings while the greater bounty beside it endures \u2014 and never stray into the triple mists on both flanks.",
+ "props": [
+  {
+   "model": "detail-tree-large",
+   "x": 9,
+   "z": 0
+  },
+  {
+   "model": "tree-small",
+   "x": -8,
+   "z": 5
+  },
+  {
+   "model": "rocks-small",
+   "x": 9.5,
+   "z": 11
+  },
+  {
+   "model": "detail-tree",
+   "x": -9.5,
+   "z": 17
+  },
+  {
+   "model": "rocks-large",
+   "x": 7.5,
+   "z": 23
+  },
+  {
+   "model": "tree-small",
+   "x": -10,
+   "z": 28
+  },
+  {
+   "model": "wall",
+   "x": 8,
+   "z": 34
+  },
+  {
+   "model": "rocks-small",
+   "x": -8.5,
+   "z": 39
+  },
+  {
+   "model": "detail-tree",
+   "x": 10,
+   "z": 44
+  },
+  {
+   "model": "tree-small",
+   "x": -9,
+   "z": 49
+  },
+  {
+   "model": "rocks-large",
+   "x": 8.5,
+   "z": 54
+  },
+  {
+   "model": "tile-straight",
+   "x": -7.5,
+   "z": 59
+  }
+ ],
+ "waves": [
+  {
+   "count": 35,
+   "spread": 2,
+   "t": 3,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 30,
+   "spread": 2,
+   "t": 8,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 40,
+   "spread": 2,
+   "t": 45,
+   "type": "GRUNT",
+   "x": 2
+  },
+  {
+   "count": 40,
+   "spread": 2,
+   "t": 65,
+   "type": "GRUNT",
+   "x": -1
+  },
+  {
+   "count": 40,
+   "spread": 2,
+   "t": 85,
+   "type": "GRUNT",
+   "x": 1
+  }
+ ]
+}
