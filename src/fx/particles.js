@@ -119,6 +119,7 @@ function makePool(scene, loader, kind) {
   });
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
+  points.visible = false;
   points.renderOrder = 10;
   scene.add(points);
 
@@ -128,6 +129,7 @@ function makePool(scene, loader, kind) {
     cap,
     grav: KIND_GRAVITY[kind],
     drag: KIND_DRAG[kind],
+    live: 0,
     pos,
     vel,
     size,
@@ -227,6 +229,10 @@ function spawnParticle(P, i, x, y, z) {
  * @param {number} dt Clamped timestep in seconds.
  */
 function updatePool(P, dt) {
+  if (P.live <= 0) {
+    P.points.visible = false;
+    return;
+  }
   const grav = P.grav;
   for (let i = 0; i < P.cap; i++) {
     if (P.life[i] <= 0) {
@@ -237,6 +243,7 @@ function updatePool(P, dt) {
       P.life[i] = 0;
       P.alpha[i] = 0;
       P.size[i] = 0;
+      P.live -= 1;
       continue;
     }
     const i3 = i * 3;
@@ -260,6 +267,13 @@ function updatePool(P, dt) {
       P.size[i] = P.size0[i] * (1 - 0.35 * t);
       P.alpha[i] = P.peak[i] * (1 - t);
     }
+  }
+  if (P.live <= 0) {
+    // Last particle died: hide the pool and skip the attribute uploads so
+    // idle particles cost 0 draw calls.
+    P.live = 0;
+    P.points.visible = false;
+    return;
   }
   P.posAttr.needsUpdate = true;
   P.sizeAttr.needsUpdate = true;
@@ -324,7 +338,9 @@ export function createParticles(scene, assets) {
           return;
         }
         spawnParticle(P, i, x, y, z);
+        P.live += 1;
       }
+      P.points.visible = true;
     },
 
     /**

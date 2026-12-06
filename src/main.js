@@ -30,7 +30,7 @@ if (debugName !== null && /^[a-z0-9-]+$/.test(debugName)) {
     'Names must match ^[a-z0-9-]+$. Showing the placeholder scene instead.';
   startPlaceholder();
 } else {
-  startPlaceholder();
+  startGame();
 }
 
 /**
@@ -94,4 +94,272 @@ function startPlaceholder() {
   renderer.setAnimationLoop(() => {
     renderer.render(scene, camera);
   });
+}
+
+// ---------------------------------------------------------------------------
+// M2 game wiring (no ?debug): level select → play → end screen → retry/next.
+// ---------------------------------------------------------------------------
+import { TEAM } from './contracts.js';
+import { ASSET_URLS, preloadAll } from './render/assets.js';
+import { createScene } from './render/scene.js';
+import { createPointerInput } from './input/pointer.js';
+import { createHud } from './ui/hud.js';
+import { createAudio } from './fx/audio.js';
+import { createParticles } from './fx/particles.js';
+import { createFloaters } from './fx/floaters.js';
+import { stepSim } from './sim/sim.js';
+import { createLoop } from './game/loop.js';
+import { createSession } from './game/session.js';
+import { createFxRouter } from './game/fxRouter.js';
+import { MAX_LEVEL } from './game/maxLevel.js';
+import {
+  coinsFor,
+  loadProgress,
+  menuData,
+  recordWin,
+} from './game/progress.js';
+
+/**
+ * Boot the game: preload, construct in dependency order, wire HUD events,
+ * show the menu and start the single rAF loop.
+ */
+async function startGame() {
+  // Construction order (matters): scene → input → hud → audio → fx.
+  const sceneHandle = createScene(canvas);
+  const input = createPointerInput(canvas, sceneHandle.camera);
+
+  hudRoot.textContent = 'Loading…';
+  let assets;
+  try {
+    assets = await preloadAll(Object.values(ASSET_URLS));
+  } catch (err) {
+    console.warn('[swarmgate] asset preload failed, using fallbacks');
+    assets = new Map();
+  }
+
+  const hud = createHud(hudRoot);
+  const audio = createAudio();
+  const particles = createParticles(sceneHandle.scene, assets);
+  const floaters = createFloaters(sceneHandle.scene);
+
+  // iOS unlock: first gesture on the canvas, plus the first HUD button click.
+  input.onFirstGesture(() => {
+    audio.unlock();
+  });
+  hudRoot.addEventListener(
+    'click',
+    () => {
+      audio.unlock();
+    },
+    { once: true },
+  );
+
+  const progress = loadProgress();
+  const session = createSession(sceneHandle.scene, assets);
+  const router = createFxRouter(audio, particles, floaters);
+  // Attempt counts per level id, for `seed = levelId * 1000 + attempt`.
+  const attempts = Object.create(null);
+  let currentLevelId = 0;
+  let screen = 'menu';
+  let tRender = 0;
+
+  /**
+   * Show the level menu, disposing any live session first.
+   */
+  function showMenu() {
+    session.dispose();
+    router.reset(null);
+    loop.setPaused(false);
+    screen = 'menu';
+    hud.show('menu', menuData(progress));
+  }
+
+  /**
+   * Start (or restart) a level.
+   *
+   * @param {number} levelId Level id (1-based).
+   */
+  function startLevel(levelId) {
+    const attempt = attempts[levelId] | 0;
+    attempts[levelId] = attempt + 1;
+    const sim = session.play(levelId, attempt);
+    if (sim === null) {
+      showMenu();
+      return;
+    }
+    currentLevelId = levelId;
+    router.reset(sim.state.gates);
+    loop.setPaused(false);
+    screen = 'play';
+    hud.show('play');
+  }
+
+  /**
+   * Pause stepping (rendering continues). Only valid while playing.
+   */
+  function pauseGame() {
+    if (screen !== 'play') {
+      return;
+    }
+    loop.setPaused(true);
+    screen = 'pause';
+    hud.show('pause');
+  }
+
+  /**
+   * Resume stepping after a pause.
+   */
+  function resumeGame() {
+    if (screen !== 'pause') {
+      return;
+    }
+    loop.setPaused(false);
+    screen = 'play';
+    hud.show('play');
+  }
+
+  // End of level: bank wins, then show the end screen. Fired by the router
+  // ~1.2 s after the won/lost event so the final explosions read first.
+  router.setOnEnd((won, stars) => {
+    if (screen !== 'play') {
+      return;
+    }
+    const sim = session.sim;
+    const peak = sim !== null ? sim.state.stats.peakPlayerCount : 0;
+    const coins = coinsFor(stars, peak);
+    if (won) {
+      recordWin(progress, currentLevelId, stars, peak);
+    }
+    screen = 'end';
+    hud.show('end', { won, stars, coins, levelId: currentLevelId });
+  });
+
+  hud.on('play', (levelId) => {
+    startLevel(levelId);
+  });
+  hud.on('retry', () => {
+    if (currentLevelId > 0) {
+      startLevel(currentLevelId);
+    }
+  });
+  hud.on('next', () => {
+    if (currentLevelId >= MAX_LEVEL) {
+      showMenu();
+    } else {
+      startLevel(currentLevelId + 1);
+    }
+  });
+  hud.on('surge', () => {
+    input.requestSurge();
+  });
+  hud.on('pause', pauseGame);
+  hud.on('resume', resumeGame);
+
+  // Auto-pause when the tab hides mid-level.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      pauseGame();
+    }
+  });
+
+  // ?stats=1 dev overlay: FPS, steps, unit counts, draw calls, triangles.
+  let statsEl = null;
+  let statsTick = 0;
+  if (params.get('stats') === '1') {
+    statsEl = document.createElement('div');
+    statsEl.style.cssText =
+      'position:fixed;top:8px;left:8px;z-index:99;pointer-events:none;' +
+      'font:12px/1.5 monospace;color:#fff;background:rgba(0,0,0,0.55);' +
+      'padding:4px 8px;border-radius:4px;white-space:pre';
+    document.body.appendChild(statsEl);
+  }
+
+  /**
+   * Refresh the dev overlay ~4x per second (not every frame).
+   *
+   * @param {object|null} sim Current sim, if any.
+   */
+  function updateStatsOverlay(sim) {
+    if (statsEl === null) {
+      return;
+    }
+    statsTick++;
+    if (statsTick % 15 !== 0) {
+      return;
+    }
+    let players = 0;
+    let enemies = 0;
+    if (sim !== null) {
+      const u = sim.state.units;
+      for (let i = 0; i < u.count; i++) {
+        if (u.hp[i] <= 0) {
+          continue;
+        }
+        if (u.team[i] === TEAM.PLAYER) {
+          players++;
+        } else {
+          enemies++;
+        }
+      }
+    }
+    const info = sceneHandle.renderer.info;
+    statsEl.textContent =
+      'fps ' + Math.round(loop.stats.fps) +
+      ' steps ' + loop.stats.steps +
+      ' P ' + players + ' E ' + enemies +
+      ' calls ' + info.render.calls +
+      ' tris ' + info.render.triangles;
+  }
+
+  const loop = createLoop({
+    input,
+    step(stepInput) {
+      const sim = session.sim;
+      if (sim !== null) {
+        stepSim(sim, stepInput);
+      }
+    },
+    sync(frameDt) {
+      const sim = session.sim;
+      const paused = loop.isPaused();
+      const fxDt = paused ? 0 : frameDt;
+      if (!paused) {
+        tRender += frameDt;
+      }
+      if (sim !== null) {
+        // Drain events first, then mirror state into every view.
+        const evs = sim.events;
+        for (let i = 0; i < evs.length; i++) {
+          router.route(evs[i], sim.state);
+        }
+        evs.length = 0;
+        router.update(fxDt);
+        const state = sim.state;
+        if (session.world !== null) {
+          session.world.update(state, tRender);
+        }
+        if (session.crowd !== null) {
+          session.crowd.sync(state.units, tRender);
+        }
+        if (session.giants !== null) {
+          session.giants.sync(state.units, tRender, fxDt);
+        }
+        if (session.gateViews !== null) {
+          session.gateViews.sync(state.gates, tRender);
+        }
+        particles.update(fxDt);
+        floaters.update(fxDt);
+        hud.update(state);
+      } else {
+        router.update(0);
+        particles.update(0);
+        floaters.update(0);
+      }
+      sceneHandle.render();
+      updateStatsOverlay(sim);
+    },
+  });
+
+  hud.show('menu', menuData(progress));
+  loop.start();
 }
