@@ -108,10 +108,11 @@ export function createAudio() {
    * @param {number} peak Peak linear gain.
    * @param {number} filterFreq Bandpass center frequency (Hz).
    * @param {number} delay Seconds from now to start.
+   * @returns {boolean} True when the burst was accepted (voice started).
    */
   function noise(dur, peak, filterFreq, delay) {
     if (noiseBuf === null || activeVoices >= MAX_VOICES) {
-      return;
+      return false;
     }
     const t0 = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
@@ -132,6 +133,7 @@ export function createAudio() {
     src.onended = () => release([src, flt, g]);
     src.start(t0);
     src.stop(t0 + dur + 0.02);
+    return true;
   }
 
   return {
@@ -214,13 +216,16 @@ export function createAudio() {
           tone('sine', 520, 520 + 26 * Math.min(delta, 24), 0, 0.12, 0.32);
         }
       } else if (name === 'clash') {
-        // Short filtered noise burst, rate-limited to ~15 per second.
+        // Short filtered noise burst, rate-limited to ~15 per second. The
+        // timestamp advances only when the voice cap accepts the burst, so
+        // a full voice pool cannot starve later clashes.
         const now = ctx.currentTime;
         if (now - lastClashAt < CLASH_MIN_INTERVAL) {
           return;
         }
-        lastClashAt = now;
-        noise(0.12, 0.3, 2400, 0);
+        if (noise(0.12, 0.3, 2400, 0)) {
+          lastClashAt = now;
+        }
       } else if (name === 'keepHit') {
         // Low thump.
         tone('sine', 130, 42, 0, 0.25, 0.55);
