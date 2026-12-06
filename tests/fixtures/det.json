@@ -1,0 +1,1 @@
+{"id":3,"name":"Determinism test","fortHp":300,"keepHp":300,"keepSpawn":{"every":3,"count":2,"type":"GRUNT"},"gates":[{"id":0,"x":-2,"z":15,"width":3,"op":"mul","value":2},{"id":1,"x":2,"z":30,"width":2,"op":"add","value":5,"move":{"amp":1,"speed":1},"uses":20}],"waves":[{"t":1,"count":10,"type":"GRUNT","x":0,"spread":4},{"t":5,"count":3,"type":"GIANT","x":-3,"spread":2}]}
