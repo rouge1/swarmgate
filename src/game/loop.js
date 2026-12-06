@@ -64,7 +64,11 @@ export function createLoop(opts) {
     const src = input.getInput();
     stepInput.aimX = src.aimX;
     stepInput.firing = src.firing;
-    stepInput.surge = src.surge;
+    // Surge is a one-shot: latch it until a sim step actually consumes it, so
+    // a press on a zero-step frame (acc < DT, or paused) is not lost.
+    if (src.surge) {
+      stepInput.surge = true;
+    }
     let steps = 0;
     if (!paused) {
       acc += dt;
