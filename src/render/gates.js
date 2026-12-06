@@ -16,9 +16,8 @@ const PANEL_HEIGHT = 3.2;
 const PANEL_Y = 1.65;
 /** Ring segments for the progress ring. */
 const RING_SEGMENTS = 40;
-/** Label canvas resolution (wide enough for "+10" at a big font). */
-const LABEL_W = 512;
-const LABEL_H = 256;
+/** Label canvas height in pixels; width follows each panel's aspect. */
+const LABEL_H = 384;
 
 /** Palette for good gates (mul/add): bright cyan-green. */
 const GOOD = Object.freeze({
@@ -84,12 +83,14 @@ function clamp01(v) {
  * panel with a big glyph plus soft vertical glow strips on both edges (drawn
  * into the same texture so no extra quads or draw calls are needed).
  *
- * @param {CanvasRenderingContext2D} ctx 2d context (LABEL_W x LABEL_H).
+ * @param {CanvasRenderingContext2D} ctx 2d context; its canvas matches the
+ *   panel's aspect so the glyphs are not stretched.
  * @param {string} text Label text.
  * @param {boolean} good Palette category.
  */
 function paintLabel(ctx, text, good) {
   const pal = good ? GOOD : BAD;
+  const LABEL_W = ctx.canvas.width;
   ctx.clearRect(0, 0, LABEL_W, LABEL_H);
   const grad = ctx.createLinearGradient(0, 0, 0, LABEL_H);
   grad.addColorStop(0, pal.top);
@@ -119,7 +120,14 @@ function paintLabel(ctx, text, good) {
   ctx.lineWidth = 10;
   ctx.strokeStyle = pal.edge;
   ctx.stroke();
-  ctx.font = `900 168px "Kenney Future", "Arial Black", sans-serif`;
+  // Biggest font that fits 88% of the panel width, capped by its height.
+  let px = Math.round(LABEL_H * 0.66);
+  ctx.font = `900 ${px}px "Kenney Future", "Arial Black", sans-serif`;
+  const fit = (LABEL_W * 0.88) / Math.max(1, ctx.measureText(text).width);
+  if (fit < 1) {
+    px = Math.floor(px * fit);
+    ctx.font = `900 ${px}px "Kenney Future", "Arial Black", sans-serif`;
+  }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   // Thick dark outline so the glyph reads at the far end of the lane.
@@ -154,7 +162,7 @@ export function createGateViews(scene, gates) {
     group.position.set(g.x || 0, 0, g.z || 0);
 
     const labelCanvas = document.createElement('canvas');
-    labelCanvas.width = LABEL_W;
+    labelCanvas.width = Math.round((LABEL_H * width) / PANEL_HEIGHT);
     labelCanvas.height = LABEL_H;
     const labelCtx = labelCanvas.getContext('2d');
     const labelTex = new THREE.CanvasTexture(labelCanvas);
