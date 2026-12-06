@@ -11,13 +11,13 @@ import * as THREE from 'three';
 import { ADD_RECHARGE } from '../contracts.js';
 
 /** Panel height in world units. */
-const PANEL_HEIGHT = 2.2;
+const PANEL_HEIGHT = 3.2;
 /** Panel center height (bottom edge rests on the ground). */
-const PANEL_Y = 1.15;
+const PANEL_Y = 1.65;
 /** Ring segments for the progress ring. */
 const RING_SEGMENTS = 40;
-/** Label canvas resolution. */
-const LABEL_SIZE = 256;
+/** Label canvas height in pixels; width follows each panel's aspect. */
+const LABEL_H = 384;
 
 /** Palette for good gates (mul/add): bright cyan-green. */
 const GOOD = Object.freeze({
@@ -79,38 +79,64 @@ function clamp01(v) {
 }
 
 /**
- * Paint a gate label onto a canvas 2d context.
+ * Paint a gate label onto a canvas 2d context. The label fills most of the
+ * panel with a big glyph plus soft vertical glow strips on both edges (drawn
+ * into the same texture so no extra quads or draw calls are needed).
  *
- * @param {CanvasRenderingContext2D} ctx 2d context (256x256).
+ * @param {CanvasRenderingContext2D} ctx 2d context; its canvas matches the
+ *   panel's aspect so the glyphs are not stretched.
  * @param {string} text Label text.
  * @param {boolean} good Palette category.
  */
 function paintLabel(ctx, text, good) {
   const pal = good ? GOOD : BAD;
-  ctx.clearRect(0, 0, LABEL_SIZE, LABEL_SIZE);
-  const grad = ctx.createLinearGradient(0, 0, 0, LABEL_SIZE);
+  const LABEL_W = ctx.canvas.width;
+  ctx.clearRect(0, 0, LABEL_W, LABEL_H);
+  const grad = ctx.createLinearGradient(0, 0, 0, LABEL_H);
   grad.addColorStop(0, pal.top);
   grad.addColorStop(1, pal.bottom);
-  const r = 36;
+  const r = 40;
   ctx.beginPath();
   if (typeof ctx.roundRect === 'function') {
-    ctx.roundRect(8, 8, LABEL_SIZE - 16, LABEL_SIZE - 16, r);
+    ctx.roundRect(8, 8, LABEL_W - 16, LABEL_H - 16, r);
   } else {
-    ctx.rect(8, 8, LABEL_SIZE - 16, LABEL_SIZE - 16);
+    ctx.rect(8, 8, LABEL_W - 16, LABEL_H - 16);
   }
   ctx.fillStyle = grad;
   ctx.fill();
+  // Soft vertical glow strips on both panel edges: gradient from the bright
+  // edge color (outer) to transparent (inner) so the gate reads as a gateway.
+  const glowW = 44;
+  let glow = ctx.createLinearGradient(0, 0, glowW, 0);
+  glow.addColorStop(0, pal.edge);
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(8, 8, glowW, LABEL_H - 16);
+  glow = ctx.createLinearGradient(LABEL_W, 0, LABEL_W - glowW, 0);
+  glow.addColorStop(0, pal.edge);
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(LABEL_W - 8 - glowW, 8, glowW, LABEL_H - 16);
   ctx.lineWidth = 10;
   ctx.strokeStyle = pal.edge;
   ctx.stroke();
-  ctx.font = `900 118px "Kenney Future", "Arial Black", sans-serif`;
+  // Biggest font that fits 88% of the panel width, capped by its height.
+  let px = Math.round(LABEL_H * 0.66);
+  ctx.font = `900 ${px}px "Kenney Future", "Arial Black", sans-serif`;
+  const fit = (LABEL_W * 0.88) / Math.max(1, ctx.measureText(text).width);
+  if (fit < 1) {
+    px = Math.floor(px * fit);
+    ctx.font = `900 ${px}px "Kenney Future", "Arial Black", sans-serif`;
+  }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = 'rgba(10, 30, 34, 0.9)';
-  ctx.strokeText(text, LABEL_SIZE / 2, LABEL_SIZE / 2 + 6);
+  // Thick dark outline so the glyph reads at the far end of the lane.
+  ctx.lineWidth = 18;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(8, 26, 30, 0.95)';
+  ctx.strokeText(text, LABEL_W / 2, LABEL_H / 2 + 8);
   ctx.fillStyle = pal.text;
-  ctx.fillText(text, LABEL_SIZE / 2, LABEL_SIZE / 2 + 6);
+  ctx.fillText(text, LABEL_W / 2, LABEL_H / 2 + 8);
 }
 
 /**
@@ -136,8 +162,8 @@ export function createGateViews(scene, gates) {
     group.position.set(g.x || 0, 0, g.z || 0);
 
     const labelCanvas = document.createElement('canvas');
-    labelCanvas.width = LABEL_SIZE;
-    labelCanvas.height = LABEL_SIZE;
+    labelCanvas.width = Math.round((LABEL_H * width) / PANEL_HEIGHT);
+    labelCanvas.height = LABEL_H;
     const labelCtx = labelCanvas.getContext('2d');
     const labelTex = new THREE.CanvasTexture(labelCanvas);
     labelTex.colorSpace = THREE.SRGBColorSpace;
