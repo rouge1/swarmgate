@@ -3,7 +3,6 @@
  * Owner: T4.
  */
 import * as THREE from 'three';
-import { LANE_LENGTH } from '../contracts.js';
 
 /** Sky-blue background color (also used for fog). */
 const SKY_COLOR = 0x87ceeb;
@@ -33,7 +32,7 @@ export function createScene(canvas) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY_COLOR);
-  scene.fog = new THREE.Fog(SKY_COLOR, 55, 150);
+  scene.fog = new THREE.Fog(SKY_COLOR, 70, 175);
 
   const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.1, 300);
 
@@ -45,7 +44,10 @@ export function createScene(canvas) {
   scene.add(dir);
 
   /**
-   * Position the camera for the current aspect ratio.
+   * Position the camera for the current aspect ratio. The cannon (z = -1)
+   * and fort (z ~ -0.5) sit in the lower ~15% of the screen with the keep
+   * (z = 60) near the top. When the canvas is portrait (aspect < 1) the FOV
+   * widens and the camera pulls back so the lane stays usable.
    *
    * @param {number} aspect Canvas width / height.
    */
@@ -53,15 +55,15 @@ export function createScene(canvas) {
     const narrow = Math.min(aspect, 1);
     if (aspect >= 1) {
       camera.fov = BASE_FOV;
-      camera.position.set(0, 11, -9);
+      camera.position.set(0, 13, -13);
     } else {
-      // Portrait: widen the FOV and pull back/up so x +/-6 stays visible.
+      // Portrait: widen the FOV and pull back/up so the cannon stays visible.
       camera.fov = Math.min(82, BASE_FOV / Math.max(aspect, 0.5));
       const pull = 1 - narrow;
-      camera.position.set(0, 11 + pull * 5, -9 - pull * 9);
+      camera.position.set(0, 13 + pull * 5, -13 - pull * 9);
     }
     camera.aspect = aspect;
-    camera.lookAt(0, 0.5, LANE_LENGTH / 2 - 2);
+    camera.lookAt(0, -3, 24);
     camera.updateProjectionMatrix();
   }
 

@@ -47,6 +47,26 @@ export default async function worldDebug(ctx) {
   const gates = createGates(sampleLevel.gates);
   const views = createGateViews(scene, gates);
 
+  // One-time mesh inventory for draw-call verification (see console).
+  try {
+    const byName = new Map();
+    let meshes = 0;
+    scene.traverse((obj) => {
+      if (obj.isMesh) {
+        meshes++;
+        const key = obj.name || '(unnamed)';
+        byName.set(key, (byName.get(key) || 0) + 1);
+      }
+    });
+    console.log(
+      '[debug/world] meshes:',
+      meshes,
+      Object.fromEntries(byName),
+    );
+  } catch (err) {
+    // Logging only; never break the page.
+  }
+
   const state = {
     cannonX: 0,
     keepHp: sampleLevel.keepHp,

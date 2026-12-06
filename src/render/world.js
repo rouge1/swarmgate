@@ -3,9 +3,10 @@
  * Owner: T4.
  *
  * Draw-call budget: static castle pieces are baked into a single merged mesh
- * per group (fort, keep), repeated props become one InstancedMesh per model
- * stem, and ground is two big planes. The whole debug world stays well under
- * 25 draw calls.
+ * per group (fort, keep), the cannon is one merged mesh, lane + grass + the
+ * fort accent share one vertex-colored mesh, props are baked into one static
+ * mesh per texture map, and each gate is a panel + a ring. The whole debug
+ * world is ~15 draw calls, well under the 25 budget.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -23,6 +24,67 @@ const GRASS_COLOR = 0x71b356;
 
 /** Reused dummy for composing instance matrices (no per-frame allocation). */
 const dummy = new THREE.Object3D();
+
+/** Scratch matrix for build-time geometry placement (build-time only). */
+const scratchMat = new THREE.Matrix4();
+/** Scratch color for vertex-color fills (build-time only). */
+const scratchColor = new THREE.Color();
+
+/**
+ * Grouping key for a merged material map: props whose maps share the same
+ * image file merge into one mesh. Falls back to a unique key per call when
+ * the image source is unavailable (keeps rendering correct, just unmerged).
+ *
+ * @param {object|null} map Texture map or null.
+ * @param {string} fallback Unique fallback key.
+ * @returns {string} Group key.
+ */
+function mapKey(map, fallback) {
+  try {
+    const img = map && map.image ? map.image : null;
+    const src = img && (img.currentSrc || img.src) ? img.currentSrc || img.src : null;
+    if (typeof src === 'string' && src.length > 0) return `img:${src}`;
+  } catch (err) {
+    // Fall through to the fallback key.
+  }
+  return `unique:${fallback}`;
+}
+
+/**
+ * Flatten a geometry to non-indexed position/normal/uv plus a solid vertex
+ * color, transformed by matrix. For merging untextured statics (lane, grass,
+ * accent bars) into one vertex-colored mesh.
+ *
+ * @param {import('three').BufferGeometry} geo Source geometry (not modified).
+ * @param {number} hex Fill color.
+ * @param {import('three').Matrix4} matrix Placement transform.
+ * @returns {import('three').BufferGeometry} New owned geometry.
+ */
+function paintGeometry(geo, hex, matrix) {
+  let g = geo.index ? geo.toNonIndexed() : geo.clone();
+  g.applyMatrix4(matrix);
+  const names = Object.keys(g.attributes);
+  for (const name of names) {
+    if (name !== 'position' && name !== 'normal' && name !== 'uv') {
+      g.deleteAttribute(name);
+    }
+  }
+  if (!g.attributes.normal) g.computeVertexNormals();
+  if (!g.attributes.uv) {
+    const n = g.attributes.position.count;
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+  }
+  const count = g.attributes.position.count;
+  const colors = new Float32Array(count * 3);
+  scratchColor.setHex(hex);
+  for (let i = 0; i < count; i++) {
+    colors[i * 3] = scratchColor.r;
+    colors[i * 3 + 1] = scratchColor.g;
+    colors[i * 3 + 2] = scratchColor.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return g;
+}
 
 /**
  * File stem (no directory, no .glb) for an asset url.
@@ -171,24 +233,22 @@ export function buildWorld(scene, level, assets) {
     return obj;
   }
 
-  // -- Ground: one light path plane + one big grass plane underneath. ------
-  const laneGeo = own(new THREE.PlaneGeometry(LANE_HALF_WIDTH * 2, LANE_LENGTH + 4));
-  const lane = new THREE.Mesh(
-    laneGeo,
-    own(new THREE.MeshStandardMaterial({ color: LANE_COLOR, roughness: 1, metalness: 0 })),
+  // -- Terrain parts (lane + grass + fort cap rail) merge into ONE --------
+  // vertex-colored mesh after the fort extents are measured below.
+  /** @type {import('three').BufferGeometry[]} */
+  const terrainGeos = [];
+  scratchMat.makeRotationX(-Math.PI / 2);
+  scratchMat.setPosition(0, 0, LANE_LENGTH / 2 - 1);
+  terrainGeos.push(
+    paintGeometry(
+      new THREE.PlaneGeometry(LANE_HALF_WIDTH * 2, LANE_LENGTH + 4),
+      LANE_COLOR,
+      scratchMat,
+    ),
   );
-  lane.rotation.x = -Math.PI / 2;
-  lane.position.set(0, 0, LANE_LENGTH / 2 - 1);
-  group.add(lane);
-
-  const grassGeo = own(new THREE.PlaneGeometry(70, 90));
-  const grass = new THREE.Mesh(
-    grassGeo,
-    own(new THREE.MeshStandardMaterial({ color: GRASS_COLOR, roughness: 1, metalness: 0 })),
-  );
-  grass.rotation.x = -Math.PI / 2;
-  grass.position.set(0, -0.05, LANE_LENGTH / 2);
-  group.add(grass);
+  scratchMat.makeRotationX(-Math.PI / 2);
+  scratchMat.setPosition(0, -0.05, LANE_LENGTH / 2);
+  terrainGeos.push(paintGeometry(new THREE.PlaneGeometry(70, 90), GRASS_COLOR, scratchMat));
 
   // -- Player fort at z ~ -0.5: castle gate + walls + corners, one mesh. ---
   const fortGroup = new THREE.Group();
@@ -241,6 +301,7 @@ export function buildWorld(scene, level, assets) {
     }
     const fortMesh = mergeIntoMesh(parts, fortMap, 0xcfc4ae);
     if (fortMesh) {
+      fortMesh.name = 'fort';
       fortGroup.add(fortMesh);
       own(fortMesh.geometry);
       own(fortMesh.material);
@@ -255,14 +316,39 @@ export function buildWorld(scene, level, assets) {
     own(fallback.geometry);
     own(fallback.material);
   }
-  // Single teal cap rail across the top of the measured wall row.
-  const accentGeo = own(new THREE.BoxGeometry(fortW + 0.15, 0.22, fortD));
-  const accent = new THREE.Mesh(
-    accentGeo,
-    own(new THREE.MeshStandardMaterial({ color: TEAL, roughness: 0.7, metalness: 0 })),
+  // Teal cap rail across the top of the measured wall row, baked into the
+  // terrain mesh (world z = fortGroup z). Nothing floats: it rests on fortH.
+  scratchMat.makeTranslation(0, fortH + 0.11, -0.5);
+  terrainGeos.push(
+    paintGeometry(new THREE.BoxGeometry(fortW + 0.15, 0.22, fortD), TEAL, scratchMat),
   );
-  accent.position.set(0, fortH + 0.11, 0);
-  fortGroup.add(accent);
+  const terrainMerged = mergeGeometries(terrainGeos, false);
+  for (const g of terrainGeos) g.dispose();
+  if (terrainMerged) {
+    const terrain = new THREE.Mesh(
+      terrainMerged,
+      own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 })),
+    );
+    terrain.name = 'terrain';
+    own(terrainMerged);
+    group.add(terrain);
+  } else {
+    console.warn('[world] terrain merge failed; adding lane and grass separately');
+    const laneMesh = new THREE.Mesh(
+      own(new THREE.PlaneGeometry(LANE_HALF_WIDTH * 2, LANE_LENGTH + 4)),
+      own(new THREE.MeshStandardMaterial({ color: LANE_COLOR, roughness: 1, metalness: 0 })),
+    );
+    laneMesh.rotation.x = -Math.PI / 2;
+    laneMesh.position.set(0, 0, LANE_LENGTH / 2 - 1);
+    group.add(laneMesh);
+    const grassMesh = new THREE.Mesh(
+      own(new THREE.PlaneGeometry(70, 90)),
+      own(new THREE.MeshStandardMaterial({ color: GRASS_COLOR, roughness: 1, metalness: 0 })),
+    );
+    grassMesh.rotation.x = -Math.PI / 2;
+    grassMesh.position.set(0, -0.05, LANE_LENGTH / 2);
+    group.add(grassMesh);
+  }
 
   // -- Cannon, moved to state.cannonX every frame. --------------------------
   const cannonRoot = new THREE.Group();
@@ -281,6 +367,7 @@ export function buildWorld(scene, level, assets) {
     const collected = collectGeometries(cannonClone);
     const merged = mergeIntoMesh(collected.geometries, collected.map, TEAL);
     if (merged) {
+      merged.name = 'cannon';
       cannonBody = merged;
       own(cannonBody.geometry);
       own(cannonBody.material);
@@ -296,6 +383,9 @@ export function buildWorld(scene, level, assets) {
   // -- Enemy keep at z = LANE_LENGTH: stacked base + mid + roof, one mesh. --
   const keepGroup = new THREE.Group();
   keepGroup.position.set(0, 0, LANE_LENGTH);
+  // Scale the whole keep up ~3x so it reads as the enemy fortress from the
+  // camera (authoring is ~1 unit per piece; the band scales along).
+  keepGroup.scale.setScalar(3);
   group.add(keepGroup);
   const KEEP_SCALE = 1.6;
   const keepUrls = [
@@ -332,6 +422,7 @@ export function buildWorld(scene, level, assets) {
     }
     const keepMesh = mergeIntoMesh(keepParts, keepMap, 0xd8cfc0);
     if (keepMesh) {
+      keepMesh.name = 'keep';
       keepGroup.add(keepMesh);
       own(keepMesh.geometry);
       own(keepMesh.material);
@@ -345,6 +436,7 @@ export function buildWorld(scene, level, assets) {
       bandGeo,
       own(new THREE.MeshStandardMaterial({ color: EMBER, roughness: 0.7, metalness: 0 })),
     );
+    band.name = 'keep-band';
     band.position.y = Math.max(stackY * 0.55, 1.5);
     keepGroup.add(band);
   } else {
@@ -355,11 +447,18 @@ export function buildWorld(scene, level, assets) {
     own(fallback.material);
   }
 
-  // -- Props: one InstancedMesh per model stem. -------------------------------
+  // -- Props: baked into one static mesh per texture map. -------------------
+  // Props never move, so merging is cheaper than instancing (2 draw calls for
+  // the whole sample level: castle-kit map + tower-defense-kit map). Stems
+  // whose map image can't be identified stay in their own group.
   const stemMap = buildStemMap();
   const defs = (level && level.props) || [];
-  /** stem -> array of {x, z} */
-  const byStem = new Map();
+  /** mapKey -> { map, geos: BufferGeometry[] } */
+  const propGroups = new Map();
+  /** stem -> { geos: BufferGeometry[] (model-local), map } cache */
+  const stemCache = new Map();
+  /** Collect validated prop placements first. */
+  const placements = [];
   for (const prop of defs) {
     const stem = prop.model;
     const url = stemMap.get(stem);
@@ -373,41 +472,57 @@ export function buildWorld(scene, level, assets) {
       console.warn(`[world] prop "${stem}" inside lane; pushing outside`);
       x = side * (LANE_HALF_WIDTH + 0.5);
     }
-    if (!byStem.has(stem)) byStem.set(stem, []);
-    byStem.get(stem).push({ x, z: prop.z });
+    placements.push({ stem, url, x, z: prop.z });
   }
-  for (const [stem, list] of byStem) {
-    const url = stemMap.get(stem);
-    const gltf = assets ? assets.get(url) : null;
-    if (!gltf || !gltf.scene) {
-      console.warn(`[world] missing model for prop "${stem}"; skipping`);
-      continue;
+  for (let pi = 0; pi < placements.length; pi++) {
+    const p = placements[pi];
+    let cached = stemCache.get(p.stem);
+    if (!cached) {
+      const gltf = assets ? assets.get(p.url) : null;
+      if (!gltf || !gltf.scene) {
+        console.warn(`[world] missing model for prop "${p.stem}"; skipping`);
+        continue;
+      }
+      cached = collectGeometries(gltf.scene);
+      stemCache.set(p.stem, cached);
     }
-    const collected = collectGeometries(gltf.scene);
-    const merged = mergeGeometries(collected.geometries, false);
-    for (const g of collected.geometries) g.dispose();
+    // Deterministic yaw/scale variation per placement (build-time only).
+    const idx = pi;
+    dummy.position.set(p.x, 0, p.z);
+    dummy.rotation.set(0, ((idx * 2.39996) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), 0);
+    const s = 0.9 + 0.05 * (idx % 5);
+    dummy.scale.set(s, s, s);
+    dummy.updateMatrix();
+    const key = mapKey(cached.map, p.stem);
+    let grp = propGroups.get(key);
+    if (!grp) {
+      grp = { map: cached.map, geos: [] };
+      propGroups.set(key, grp);
+    }
+    for (const g of cached.geometries) {
+      const placed = g.clone();
+      placed.applyMatrix4(dummy.matrix);
+      grp.geos.push(placed);
+    }
+  }
+  let propGroupIndex = 0;
+  for (const [key, grp] of propGroups) {
+    const merged = mergeGeometries(grp.geos, false);
+    for (const g of grp.geos) g.dispose();
+    grp.geos.length = 0;
     if (!merged) {
-      console.warn(`[world] prop merge failed for "${stem}"; skipping`);
+      console.warn(`[world] prop merge failed for group "${key}"; skipping`);
       continue;
     }
     const material =
-      collected.map != null
-        ? new THREE.MeshStandardMaterial({ map: collected.map, roughness: 1, metalness: 0 })
+      grp.map != null
+        ? new THREE.MeshStandardMaterial({ map: grp.map, roughness: 1, metalness: 0 })
         : new THREE.MeshStandardMaterial({ color: 0x4d7c4d, roughness: 1, metalness: 0 });
     own(material);
     own(merged);
-    const inst = new THREE.InstancedMesh(merged, material, list.length);
-    inst.frustumCulled = false;
-    for (let i = 0; i < list.length; i++) {
-      dummy.position.set(list[i].x, 0, list[i].z);
-      dummy.rotation.set(0, ((i * 2.39996) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), 0);
-      const s = 0.9 + 0.05 * (i % 5);
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      inst.setMatrixAt(i, dummy.matrix);
-    }
-    inst.instanceMatrix.needsUpdate = true;
-    group.add(inst);
+    const mesh = new THREE.Mesh(merged, material);
+    mesh.name = `props-${propGroupIndex++}`;
+    group.add(mesh);
   }
 
   // -- Per-frame state ---------------------------------------------------------
