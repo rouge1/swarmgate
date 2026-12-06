@@ -132,6 +132,7 @@ export function createGateViews(scene, gates) {
     const g = initial[i];
     const width = typeof g.width === 'number' && g.width > 0 ? g.width : 2.5;
     const group = new THREE.Group();
+    group.name = `gate-${i}`;
     group.position.set(g.x || 0, 0, g.z || 0);
 
     const labelCanvas = document.createElement('canvas');
@@ -149,7 +150,12 @@ export function createGateViews(scene, gates) {
       depthWrite: false,
     });
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(width, PANEL_HEIGHT), panelMat);
+    panel.name = `gate-${i}-panel`;
     panel.position.y = PANEL_Y;
+    // The camera sits behind the cannon (low z) looking up the lane (+Z), so
+    // it sees the -Z side of an unrotated plane (mirrored text). Turn the
+    // panel to face the camera so labels read correctly.
+    panel.rotation.y = Math.PI;
     panel.renderOrder = 2;
     group.add(panel);
 
@@ -163,6 +169,7 @@ export function createGateViews(scene, gates) {
       depthWrite: false,
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.name = `gate-${i}-ring`;
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.05;
     const ringScale = width / 2 + 0.4;
