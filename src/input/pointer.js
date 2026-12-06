@@ -350,9 +350,11 @@ export function createPointerInput(canvas, camera) {
       }
       lastTimeMs = now;
 
+      // The camera looks up the lane (+Z), so world +X is screen-LEFT:
+      // the left key increases aimX, the right key decreases it.
       const dir =
-        (arrowRightHeld || keyDHeld ? 1 : 0) -
-        (arrowLeftHeld || keyAHeld ? 1 : 0);
+        (arrowLeftHeld || keyAHeld ? 1 : 0) -
+        (arrowRightHeld || keyDHeld ? 1 : 0);
       if (dir !== 0 && dt > 0) {
         aimX += dir * KEYBOARD_SPEED * dt;
         if (aimX > KEYBOARD_LIMIT) {
