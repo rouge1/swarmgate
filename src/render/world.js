@@ -250,30 +250,40 @@ export function buildWorld(scene, level, assets) {
   scratchMat.setPosition(0, -0.05, LANE_LENGTH / 2);
   terrainGeos.push(paintGeometry(new THREE.PlaneGeometry(70, 90), GRASS_COLOR, scratchMat));
 
-  // -- Player fort at z ~ -0.5: castle gate + walls + corners, one mesh. ---
+  // -- Player fort at z ~ -0.5: two wall segments flanking the lane -------
+  // plus one corner tower per side. The lane centre (|x| < 4.5) stays open
+  // so fired units never walk out through a wall. Both sides merge into one
+  // mesh as before.
   const fortGroup = new THREE.Group();
   fortGroup.position.set(0, 0, -0.5);
   group.add(fortGroup);
+  // Wall segment centres: each wall spans roughly |x| 4.5..7 (the lane edge,
+  // slightly outside it). Towers sit just outside the walls.
+  const WALL_CX = 5.75;
+  const TOWER_CX = 7.9;
   const fortPieces = [
-    { url: ASSET_URLS.wallCorner, what: 'fort corner' },
-    { url: ASSET_URLS.wall, what: 'fort wall' },
-    { url: ASSET_URLS.castleGate, what: 'fort gate' },
-    { url: ASSET_URLS.wall, what: 'fort wall' },
-    { url: ASSET_URLS.wallCorner, what: 'fort corner' },
+    { url: ASSET_URLS.wall, what: 'fort wall left', side: -1, kind: 'wall', atX: -WALL_CX },
+    { url: ASSET_URLS.wallCorner, what: 'fort tower left', side: -1, kind: 'tower', atX: -TOWER_CX },
+    { url: ASSET_URLS.wall, what: 'fort wall right', side: 1, kind: 'wall', atX: WALL_CX },
+    { url: ASSET_URLS.wallCorner, what: 'fort tower right', side: 1, kind: 'tower', atX: TOWER_CX },
   ];
   const fortClones = [];
   for (const piece of fortPieces) {
     const clone = cloneAsset(assets, piece.url, piece.what);
-    if (clone) fortClones.push(clone);
+    if (clone) {
+      clone.userData.atX = piece.atX;
+      clone.userData.kind = piece.kind;
+      fortClones.push(clone);
+    }
   }
-  // Measured row extents; defaults match the fallback box below.
-  let fortW = 11;
+  // Measured extents; defaults match the fallback boxes below.
   let fortH = 2;
   let fortD = 1.2;
+  let wallW = 2.5;
   if (fortClones.length > 0) {
-    // Lay pieces out along x using their bounding widths (robust to unknown
-    // authoring sizes), resting on y = 0.
-    const widths = fortClones.map((c) => {
+    // Measure each piece (robust to unknown authoring sizes), resting on y = 0
+    // at its fixed lane-flanking x. Nothing is placed near the lane centre.
+    const measured = fortClones.map((c) => {
       const box = new THREE.Box3().setFromObject(c);
       const size = new THREE.Vector3();
       box.getSize(size);
@@ -284,17 +294,17 @@ export function buildWorld(scene, level, assets) {
         minY: box.min.y,
       };
     });
-    const total = widths.reduce((sum, e) => sum + e.w, 0);
-    fortW = total;
-    fortH = widths.reduce((m, e) => Math.max(m, e.h), 0.5);
-    fortD = widths.reduce((m, e) => Math.max(m, e.d), 0.5);
-    let cursor = -total / 2;
+    fortH = measured.reduce((m, e) => Math.max(m, e.h), 0.5);
+    fortD = measured.reduce((m, e) => Math.max(m, e.d), 0.5);
+    wallW = measured.reduce(
+      (m, e, i) => (fortClones[i].userData.kind === 'wall' ? Math.max(m, e.w) : m),
+      0.5,
+    );
     const parts = [];
     let fortMap = null;
     for (let i = 0; i < fortClones.length; i++) {
       const c = fortClones[i];
-      c.position.set(cursor + widths[i].w / 2, -widths[i].minY, 0);
-      cursor += widths[i].w;
+      c.position.set(c.userData.atX, -measured[i].minY, 0);
       const collected = collectGeometries(c);
       if (fortMap === null) fortMap = collected.map;
       for (const g of collected.geometries) parts.push(g);
@@ -310,18 +320,23 @@ export function buildWorld(scene, level, assets) {
       console.warn('[world] fort merge failed; added clones directly');
     }
   } else {
-    const fallback = fallbackBox(11, 2, 1.2, 0xcfc4ae);
-    fallback.position.y = 1;
-    fortGroup.add(fallback);
-    own(fallback.geometry);
-    own(fallback.material);
+    for (const side of [-1, 1]) {
+      const fallback = fallbackBox(2.5, 2, 1.2, 0xcfc4ae);
+      fallback.position.set(side * WALL_CX, 1, 0);
+      fortGroup.add(fallback);
+      own(fallback.geometry);
+      own(fallback.material);
+    }
   }
-  // Teal cap rail across the top of the measured wall row, baked into the
-  // terrain mesh (world z = fortGroup z). Nothing floats: it rests on fortH.
-  scratchMat.makeTranslation(0, fortH + 0.11, -0.5);
-  terrainGeos.push(
-    paintGeometry(new THREE.BoxGeometry(fortW + 0.15, 0.22, fortD), TEAL, scratchMat),
-  );
+  // Teal cap rail above each measured wall segment, baked into the terrain
+  // mesh (world z = fortGroup z). One per side; nothing floats: rails rest on
+  // fortH.
+  for (const side of [-1, 1]) {
+    scratchMat.makeTranslation(side * WALL_CX, fortH + 0.11, -0.5);
+    terrainGeos.push(
+      paintGeometry(new THREE.BoxGeometry(wallW + 0.15, 0.22, fortD), TEAL, scratchMat),
+    );
+  }
   const terrainMerged = mergeGeometries(terrainGeos, false);
   for (const g of terrainGeos) g.dispose();
   if (terrainMerged) {

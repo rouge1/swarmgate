@@ -20,6 +20,7 @@ const BASE_FOV = 55;
  * @param {HTMLCanvasElement} canvas Canvas to render into.
  * @returns {{ renderer: import('three').WebGLRenderer,
  *   scene: import('three').Scene, camera: import('three').PerspectiveCamera,
+ *   shake(amplitude: number, duration: number): void,
  *   render(): void, resize(): void, dispose(): void }} Scene handle.
  */
 export function createScene(canvas) {
@@ -43,6 +44,29 @@ export function createScene(canvas) {
   dir.position.set(6, 14, -4);
   scene.add(dir);
 
+  // Camera shake state (no allocations): `shake()` arms an impulse, and
+  // `render()` re-applies the offset around the stored base position each
+  // frame, restoring it first so the camera never drifts.
+  const basePos = new THREE.Vector3(0, 13, -13);
+  let shakeAmp = 0;
+  let shakeDur = 0;
+  let shakeStart = -Infinity;
+
+  /**
+   * Kick a decaying screen shake.
+   *
+   * @param {number} amplitude Peak offset in world units.
+   * @param {number} duration Shake length in seconds.
+   */
+  function shake(amplitude, duration) {
+    if (!(amplitude > 0) || !(duration > 0)) {
+      return;
+    }
+    shakeAmp = amplitude;
+    shakeDur = duration;
+    shakeStart = performance.now() / 1000;
+  }
+
   /**
    * Position the camera for the current aspect ratio. The cannon (z = -1)
    * and fort (z ~ -0.5) sit in the lower ~15% of the screen with the keep
@@ -65,6 +89,7 @@ export function createScene(canvas) {
     camera.aspect = aspect;
     camera.lookAt(0, -3, 24);
     camera.updateProjectionMatrix();
+    basePos.copy(camera.position);
   }
 
   /** Re-read the canvas client size and fit the renderer + camera to it. */
@@ -87,7 +112,22 @@ export function createScene(canvas) {
     renderer,
     scene,
     camera,
+    shake,
     render() {
+      // Restore the base position first so offsets never accumulate.
+      camera.position.copy(basePos);
+      if (shakeDur > 0) {
+        const elapsed = performance.now() / 1000 - shakeStart;
+        if (elapsed >= 0 && elapsed < shakeDur) {
+          const k = 1 - elapsed / shakeDur;
+          const s = shakeAmp * k;
+          camera.position.x += (Math.random() * 2 - 1) * s;
+          camera.position.y += (Math.random() * 2 - 1) * s;
+        } else if (elapsed >= shakeDur) {
+          shakeDur = 0;
+          shakeAmp = 0;
+        }
+      }
       renderer.render(scene, camera);
     },
     resize,
