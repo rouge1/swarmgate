@@ -1,1 +1,138 @@
-{"fortHp":50,"gates":[{"id":0,"op":"mul","value":3,"width":2.5,"x":-2.75,"z":16},{"id":1,"op":"div","value":2,"width":2.5,"x":2.75,"z":16},{"id":2,"op":"add","value":10,"width":3,"x":0,"z":34},{"id":3,"op":"mul","value":2,"width":3,"x":0,"z":44}],"id":6,"keepHp":160,"keepSpawn":{"count":2,"every":7,"type":"GRUNT"},"name":"Halving Mists","note":"Teaches ÷2 mist gates that swallow every second sprout; pair the ×3 with the +10 bounty behind it.","props":[{"model":"rocks-large","x":-8,"z":1},{"model":"detail-tree","x":9,"z":6},{"model":"tree-small","x":-9.5,"z":12},{"model":"rocks-small","x":8,"z":18},{"model":"detail-tree-large","x":-7.5,"z":24},{"model":"tree-small","x":10,"z":29},{"model":"wall-corner","x":-9,"z":35},{"model":"rocks-large","x":9.5,"z":40},{"model":"detail-tree","x":-8.5,"z":46},{"model":"rocks-small","x":7.5,"z":51},{"model":"tower-round-top-a","x":-10,"z":56},{"model":"tree-small","x":8,"z":60}],"waves":[{"count":12,"spread":3,"t":12,"type":"GRUNT","x":0},{"count":14,"spread":4,"t":35,"type":"GRUNT","x":-2},{"count":14,"spread":4,"t":60,"type":"GRUNT","x":2},{"count":16,"spread":4,"t":85,"type":"GRUNT","x":0}]}
+{
+    "fortHp": 50,
+    "gates": [
+        {
+            "id": 0,
+            "op": "mul",
+            "value": 3,
+            "width": 2.5,
+            "x": -2.75,
+            "z": 16
+        },
+        {
+            "id": 1,
+            "op": "div",
+            "value": 2,
+            "width": 2.5,
+            "x": 2.75,
+            "z": 16
+        },
+        {
+            "id": 2,
+            "op": "add",
+            "value": 10,
+            "width": 3,
+            "x": -1.5,
+            "z": 34
+        },
+        {
+            "id": 3,
+            "op": "mul",
+            "value": 2,
+            "width": 3,
+            "x": 0,
+            "z": 44
+        }
+    ],
+    "id": 6,
+    "keepHp": 160,
+    "keepSpawn": {
+        "count": 2,
+        "every": 7,
+        "type": "GRUNT"
+    },
+    "name": "Halving Mists",
+    "note": "Teaches ÷2 mist gates that swallow every second sprout; pair the ×3 with the +10 bounty behind it.",
+    "props": [
+        {
+            "model": "rocks-large",
+            "x": -8,
+            "z": 1
+        },
+        {
+            "model": "detail-tree",
+            "x": 9,
+            "z": 6
+        },
+        {
+            "model": "tree-small",
+            "x": -9.5,
+            "z": 12
+        },
+        {
+            "model": "rocks-small",
+            "x": 8,
+            "z": 18
+        },
+        {
+            "model": "detail-tree-large",
+            "x": -7.5,
+            "z": 24
+        },
+        {
+            "model": "tree-small",
+            "x": 10,
+            "z": 29
+        },
+        {
+            "model": "wall-corner",
+            "x": -9,
+            "z": 35
+        },
+        {
+            "model": "rocks-large",
+            "x": 9.5,
+            "z": 40
+        },
+        {
+            "model": "detail-tree",
+            "x": -8.5,
+            "z": 46
+        },
+        {
+            "model": "rocks-small",
+            "x": 7.5,
+            "z": 51
+        },
+        {
+            "model": "tower-round-top-a",
+            "x": -10,
+            "z": 56
+        },
+        {
+            "model": "tree-small",
+            "x": 8,
+            "z": 60
+        }
+    ],
+    "waves": [
+        {
+            "count": 12,
+            "spread": 3,
+            "t": 12,
+            "type": "GRUNT",
+            "x": 0
+        },
+        {
+            "count": 14,
+            "spread": 4,
+            "t": 35,
+            "type": "GRUNT",
+            "x": -2
+        },
+        {
+            "count": 14,
+            "spread": 4,
+            "t": 60,
+            "type": "GRUNT",
+            "x": 2
+        },
+        {
+            "count": 16,
+            "spread": 4,
+            "t": 85,
+            "type": "GRUNT",
+            "x": 0
+        }
+    ]
+}

@@ -1,1 +1,103 @@
-{"fortHp":50,"gates":[{"id":0,"op":"mul","value":2,"width":3,"x":-2,"z":14},{"id":1,"op":"mul","value":3,"width":3,"x":2,"z":32}],"id":2,"keepHp":80,"name":"Twin Bloom","note":"Teaches chaining a ×2 into a ×3: sweep the cannon so the stream crosses both glowing gates.","props":[{"model":"detail-tree","x":8,"z":1},{"model":"tree-small","x":-8.5,"z":7},{"model":"rocks-large","x":9.5,"z":13},{"model":"detail-tree-large","x":-9,"z":19},{"model":"rocks-small","x":7.5,"z":25},{"model":"tree-small","x":-10,"z":30},{"model":"wall-corner","x":9,"z":36},{"model":"detail-tree","x":-8,"z":41},{"model":"rocks-small","x":10,"z":46},{"model":"tree-small","x":-9.5,"z":51},{"model":"rocks-large","x":8,"z":56},{"model":"detail-tree-large","x":-7.5,"z":60}],"waves":[{"count":8,"spread":3,"t":30,"type":"GRUNT","x":-1},{"count":10,"spread":4,"t":60,"type":"GRUNT","x":1}]}
+{
+    "fortHp": 50,
+    "gates": [
+        {
+            "id": 0,
+            "op": "mul",
+            "value": 2,
+            "width": 3,
+            "x": -2,
+            "z": 14
+        },
+        {
+            "id": 1,
+            "op": "mul",
+            "value": 3,
+            "width": 3,
+            "x": -0.5,
+            "z": 32
+        }
+    ],
+    "id": 2,
+    "keepHp": 80,
+    "name": "Twin Bloom",
+    "note": "Teaches chaining a ×2 into a ×3: sweep the cannon so the stream crosses both glowing gates.",
+    "props": [
+        {
+            "model": "detail-tree",
+            "x": 8,
+            "z": 1
+        },
+        {
+            "model": "tree-small",
+            "x": -8.5,
+            "z": 7
+        },
+        {
+            "model": "rocks-large",
+            "x": 9.5,
+            "z": 13
+        },
+        {
+            "model": "detail-tree-large",
+            "x": -9,
+            "z": 19
+        },
+        {
+            "model": "rocks-small",
+            "x": 7.5,
+            "z": 25
+        },
+        {
+            "model": "tree-small",
+            "x": -10,
+            "z": 30
+        },
+        {
+            "model": "wall-corner",
+            "x": 9,
+            "z": 36
+        },
+        {
+            "model": "detail-tree",
+            "x": -8,
+            "z": 41
+        },
+        {
+            "model": "rocks-small",
+            "x": 10,
+            "z": 46
+        },
+        {
+            "model": "tree-small",
+            "x": -9.5,
+            "z": 51
+        },
+        {
+            "model": "rocks-large",
+            "x": 8,
+            "z": 56
+        },
+        {
+            "model": "detail-tree-large",
+            "x": -7.5,
+            "z": 60
+        }
+    ],
+    "waves": [
+        {
+            "count": 8,
+            "spread": 3,
+            "t": 30,
+            "type": "GRUNT",
+            "x": -1
+        },
+        {
+            "count": 10,
+            "spread": 4,
+            "t": 60,
+            "type": "GRUNT",
+            "x": 1
+        }
+    ]
+}
