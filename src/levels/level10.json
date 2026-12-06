@@ -1,1 +1,221 @@
-{"fortHp":60,"gates":[{"id":0,"move":{"amp":1.5,"speed":1.1},"op":"mul","uses":20,"value":3,"width":2.5,"x":-2.75,"z":12},{"id":1,"op":"sub","value":5,"width":2.5,"x":2.75,"z":12},{"id":2,"op":"add","uses":20,"value":10,"width":3,"x":0,"z":24},{"id":3,"op":"mul","value":2,"width":2.5,"x":-2.75,"z":36},{"id":4,"op":"div","value":2,"width":2.5,"x":2.75,"z":36},{"id":5,"op":"mul","uses":30,"value":2,"width":3,"x":0,"z":46}],"id":10,"keepHp":300,"keepSpawn":{"count":3,"every":4,"type":"GRUNT"},"name":"Thorncrown","note":"The final exam: multipliers, bounties, thorns, mist, fading rings and giants all at once — aim every shot.","props":[{"model":"detail-tree","x":-8.5,"z":1},{"model":"tree-small","x":9,"z":6},{"model":"rocks-large","x":-9.5,"z":12},{"model":"detail-tree-large","x":8,"z":18},{"model":"rocks-small","x":-7.5,"z":24},{"model":"tree-small","x":10,"z":29},{"model":"wall-corner","x":-9,"z":35},{"model":"rocks-large","x":8.5,"z":40},{"model":"detail-tree","x":-10,"z":45},{"model":"tower-round-base","x":9.5,"z":50},{"model":"tree-small","x":-8,"z":55},{"model":"rocks-small","x":7.5,"z":59}],"waves":[{"count":12,"spread":3,"t":10,"type":"GRUNT","x":0},{"count":16,"spread":4,"t":30,"type":"GRUNT","x":-2},{"count":2,"spread":2,"t":50,"type":"GIANT","x":1},{"count":20,"spread":4,"t":70,"type":"GRUNT","x":2},{"count":3,"spread":3,"t":90,"type":"GIANT","x":-1},{"count":24,"spread":4,"t":110,"type":"GRUNT","x":0}]}
+{
+ "fortHp": 60,
+ "gates": [
+  {
+   "id": 0,
+   "x": 0,
+   "z": 12,
+   "width": 2,
+   "op": "mul",
+   "value": 3,
+   "uses": 20
+  },
+  {
+   "id": 1,
+   "x": -3.25,
+   "z": 12,
+   "width": 2.5,
+   "op": "sub",
+   "value": 12
+  },
+  {
+   "id": 2,
+   "x": 3.25,
+   "z": 12,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 3,
+   "x": 0,
+   "z": 24,
+   "width": 2.5,
+   "op": "add",
+   "value": 20
+  },
+  {
+   "id": 4,
+   "x": -3.25,
+   "z": 24,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 5,
+   "x": 3.25,
+   "z": 36,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 6,
+   "x": -3.25,
+   "z": 36,
+   "width": 2.5,
+   "op": "div",
+   "value": 3
+  },
+  {
+   "id": 7,
+   "x": -2,
+   "z": 46,
+   "width": 2.5,
+   "op": "mul",
+   "value": 2,
+   "uses": 30
+  }
+ ],
+ "id": 10,
+ "keepHp": 300,
+ "keepSpawn": {
+  "count": 8,
+  "every": 1,
+  "type": "GRUNT"
+ },
+ "name": "Thorncrown",
+ "note": "The final exam: fading multipliers, a greater bounty, thorn, mist and giants all at once \u2014 hold the center chain and aim every shot.",
+ "props": [
+  {
+   "model": "detail-tree",
+   "x": -8.5,
+   "z": 1
+  },
+  {
+   "model": "tree-small",
+   "x": 9,
+   "z": 6
+  },
+  {
+   "model": "rocks-large",
+   "x": -9.5,
+   "z": 12
+  },
+  {
+   "model": "detail-tree-large",
+   "x": 8,
+   "z": 18
+  },
+  {
+   "model": "rocks-small",
+   "x": -7.5,
+   "z": 24
+  },
+  {
+   "model": "tree-small",
+   "x": 10,
+   "z": 29
+  },
+  {
+   "model": "wall-corner",
+   "x": -9,
+   "z": 35
+  },
+  {
+   "model": "rocks-large",
+   "x": 8.5,
+   "z": 40
+  },
+  {
+   "model": "detail-tree",
+   "x": -10,
+   "z": 45
+  },
+  {
+   "model": "tower-round-base",
+   "x": 9.5,
+   "z": 50
+  },
+  {
+   "model": "tree-small",
+   "x": -8,
+   "z": 55
+  },
+  {
+   "model": "rocks-small",
+   "x": 7.5,
+   "z": 59
+  }
+ ],
+ "waves": [
+  {
+   "count": 30,
+   "spread": 2,
+   "t": 5,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 20,
+   "spread": 2,
+   "t": 12,
+   "type": "GRUNT",
+   "x": 1
+  },
+  {
+   "count": 22,
+   "spread": 2,
+   "t": 30,
+   "type": "GRUNT",
+   "x": -2
+  },
+  {
+   "count": 3,
+   "spread": 2,
+   "t": 50,
+   "type": "GIANT",
+   "x": 0
+  },
+  {
+   "count": 35,
+   "spread": 2,
+   "t": 55,
+   "type": "GRUNT",
+   "x": 2
+  },
+  {
+   "count": 35,
+   "spread": 2,
+   "t": 75,
+   "type": "GRUNT",
+   "x": 2
+  },
+  {
+   "count": 4,
+   "spread": 3,
+   "t": 90,
+   "type": "GIANT",
+   "x": -1
+  },
+  {
+   "count": 28,
+   "spread": 2,
+   "t": 110,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 65,
+   "spread": 2,
+   "t": 130,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 65,
+   "spread": 2,
+   "t": 140,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 65,
+   "spread": 2,
+   "t": 150,
+   "type": "GRUNT",
+   "x": 0
+  }
+ ]
+}

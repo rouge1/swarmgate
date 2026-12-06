@@ -1,1 +1,100 @@
-{"fortHp":50,"gates":[{"id":0,"op":"mul","value":2,"width":4,"x":0,"z":16}],"id":1,"keepHp":60,"name":"Sprout Run","note":"Teaches firing and aiming through a single ×2 gate; only a handful of defenders march, so the fort is never in danger.","props":[{"model":"tree-small","x":-8,"z":2},{"model":"rocks-small","x":8.5,"z":6},{"model":"detail-tree","x":-9.5,"z":12},{"model":"rocks-large","x":9,"z":18},{"model":"detail-tree-large","x":-8,"z":24},{"model":"tree-small","x":10,"z":29},{"model":"wall","x":-9,"z":35},{"model":"rocks-small","x":8,"z":40},{"model":"detail-tree","x":-10,"z":45},{"model":"tower-round-base","x":9.5,"z":50},{"model":"rocks-large","x":-8.5,"z":55},{"model":"tree-small","x":8,"z":59}],"waves":[{"count":8,"spread":3,"t":40,"type":"GRUNT","x":0}]}
+{
+ "fortHp": 50,
+ "gates": [
+  {
+   "id": 0,
+   "op": "mul",
+   "value": 2,
+   "width": 4,
+   "x": 0,
+   "z": 16
+  }
+ ],
+ "id": 1,
+ "keepHp": 130,
+ "keepSpawn": {
+  "count": 2,
+  "every": 7,
+  "type": "GRUNT"
+ },
+ "name": "Sprout Run",
+ "note": "Teaches firing and aiming through a single \u00d72 gate; only a handful of defenders march, so the fort is never in danger.",
+ "props": [
+  {
+   "model": "tree-small",
+   "x": -8,
+   "z": 2
+  },
+  {
+   "model": "rocks-small",
+   "x": 8.5,
+   "z": 6
+  },
+  {
+   "model": "detail-tree",
+   "x": -9.5,
+   "z": 12
+  },
+  {
+   "model": "rocks-large",
+   "x": 9,
+   "z": 18
+  },
+  {
+   "model": "detail-tree-large",
+   "x": -8,
+   "z": 24
+  },
+  {
+   "model": "tree-small",
+   "x": 10,
+   "z": 29
+  },
+  {
+   "model": "wall",
+   "x": -9,
+   "z": 35
+  },
+  {
+   "model": "rocks-small",
+   "x": 8,
+   "z": 40
+  },
+  {
+   "model": "detail-tree",
+   "x": -10,
+   "z": 45
+  },
+  {
+   "model": "tower-round-base",
+   "x": 9.5,
+   "z": 50
+  },
+  {
+   "model": "rocks-large",
+   "x": -8.5,
+   "z": 55
+  },
+  {
+   "model": "tree-small",
+   "x": 8,
+   "z": 59
+  }
+ ],
+ "waves": [
+  {
+   "count": 10,
+   "spread": 3,
+   "t": 30,
+   "type": "GRUNT",
+   "x": 0
+  },
+  {
+   "count": 12,
+   "spread": 3,
+   "t": 70,
+   "type": "GRUNT",
+   "x": 0
+  }
+ ]
+}
