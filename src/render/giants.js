@@ -33,6 +33,19 @@ const ENEMY_TINT = 0xff5a36;
 const TINT_INTENSITY = 0.35;
 
 /**
+ * KayKit attachment meshes the giant does not carry (creation time only).
+ * The Knight keeps its helmet, cape and two-handed sword.
+ */
+const DROPPED_ATTACHMENTS = Object.freeze([
+  '1H_Sword_Offhand',
+  'Badge_Shield',
+  'Rectangle_Shield',
+  'Round_Shield',
+  'Spike_Shield',
+  '1H_Sword',
+]);
+
+/**
  * Merge one knight clone's meshes into a single SkinnedMesh bound to the
  * clone's own skeleton. Skinned parts merge as-is (GLTFLoader binds every
  * skinned mesh with the identity matrix, so they already share bind space);
@@ -92,6 +105,9 @@ function mergeCloneParts(root) {
     skinned[0].geometry.getAttribute('skinWeight').array.constructor;
   for (let i = 0; i < rigid.length; i++) {
     const mesh = rigid[i];
+    if (DROPPED_ATTACHMENTS.includes(mesh.name)) {
+      continue; // spare weapons/shields: the giant keeps helmet, cape, 2H sword
+    }
     let attach = mesh.parent;
     while (attach !== null && !jointIndex.has(attach)) {
       attach = attach.parent;
