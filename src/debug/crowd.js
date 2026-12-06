@@ -54,7 +54,7 @@ export default async function crowdDebug(ctx) {
 
   const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x2a2118, 1.0);
   scene.add(hemi);
-  const dir = new THREE.DirectionalLight(0xffffff, 1.2);
+  const dir = new THREE.DirectionalLight(0xffffff, 1.6);
   dir.position.set(5, 10, -3);
   scene.add(dir);
 
